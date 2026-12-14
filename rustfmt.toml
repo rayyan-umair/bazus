@@ -1,0 +1,3 @@
+# Wide enough to keep a thought on one line, narrow enough to read side by side.
+max_width = 110
+use_small_heuristics = "Max"

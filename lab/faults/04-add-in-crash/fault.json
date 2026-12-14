@@ -1,0 +1,15 @@
+{
+  "number": 4,
+  "title": "An add-in crashes its host",
+  "what_happens": "A word processor crashes every day, always inside an add-in that came with other software.",
+  "method": "replay",
+  "length": "8d",
+  "expect": {
+    "rule": "app-crash-same-place",
+    "confidence": "possible",
+    "culprit": "citehelper.dll"
+  },
+  "story": [
+    {"at": "3d 10:40", "event": {"source": "Application Error", "code": 1000, "fields": {"AppName": "quill.exe", "ModuleName": "citehelper.dll"}}, "every": "1d", "times": 5}
+  ]
+}

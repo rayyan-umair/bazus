@@ -1,0 +1,23 @@
+{
+  "number": 14,
+  "title": "A new startup app slows the morning",
+  "what_happens": "An app adds itself to startup. Every start after that takes a third longer.",
+  "method": "replay",
+  "length": "10d",
+  "expect": {
+    "rule": "slow-startup",
+    "confidence": "likely",
+    "culprit": "Nightfall Backup"
+  },
+  "story": [
+    {"at": "1d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 31}},
+    {"at": "2d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 30}},
+    {"at": "3d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 33}},
+    {"at": "4d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 31}},
+    {"at": "5d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 32}},
+    {"at": "5d 16:00", "change": {"kind": "startup", "subject": "Nightfall Backup", "after": "C:\\Program Files\\Nightfall\\nightfall.exe"}},
+    {"at": "8d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 46}},
+    {"at": "9d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 44}},
+    {"at": "10d 08:45", "reading": {"kind": "startup_seconds", "subject": "Windows", "value": 47}}
+  ]
+}

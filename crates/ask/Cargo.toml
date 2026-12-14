@@ -1,0 +1,19 @@
+[package]
+name = "bazus-ask"
+description = "Optional: ask a language model about a finding, and check its answer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bazus-casefile.workspace = true
+bazus-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq = { version = "3", features = ["json"] }
+
+[lints]
+workspace = true

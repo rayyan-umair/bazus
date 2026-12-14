@@ -1,0 +1,21 @@
+{
+  "number": 17,
+  "title": "A disk starts to die",
+  "what_happens": "The disk reports bad blocks, then says itself that it is not healthy.",
+  "method": "injected",
+  "length": "8d",
+  "expect": {
+    "rule": "disk-failing",
+    "confidence": "likely",
+    "culprit": "Samsung SSD 870"
+  },
+  "live": {
+    "rule": "disk-failing",
+    "culprit": "Drive",
+    "confidence": "likely"
+  },
+  "story": [
+    {"at": "5d 16:20", "event": {"source": "disk", "code": 7}, "every": "9h", "times": 3},
+    {"at": "7d 12:00", "reading": {"kind": "disk_health", "subject": "Samsung SSD 870", "value": 1}}
+  ]
+}

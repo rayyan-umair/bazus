@@ -1,0 +1,20 @@
+{
+  "number": 10,
+  "title": "One process takes the whole processor",
+  "what_happens": "A background helper gets stuck in a loop and uses the processor for half an hour.",
+  "method": "induced",
+  "length": "5d",
+  "expect": {
+    "rule": "processor-hog",
+    "confidence": "likely",
+    "culprit": "synchelper.exe"
+  },
+  "live": {
+    "rule": "processor-hog",
+    "culprit": "powershell.exe",
+    "confidence": "likely"
+  },
+  "story": [
+    {"from": "5d 10:00", "to": "5d 10:32", "load": {"cpu": 96, "processes": [{"name": "synchelper.exe", "cpu": 88, "memory_mb": 160}, {"name": "msedge.exe", "cpu": 4, "memory_mb": 2100}]}}
+  ]
+}

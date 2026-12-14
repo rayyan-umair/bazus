@@ -1,0 +1,11 @@
+{
+  "number": 2,
+  "title": "One crash, once",
+  "what_happens": "A single crash right after an update of the same app. Once is not a pattern.",
+  "method": "replay",
+  "length": "8d",
+  "story": [
+    {"at": "7d 10:00", "change": {"kind": "app", "subject": "Ledger", "before": "11", "after": "12"}},
+    {"at": "7d 10:30", "event": {"source": "Application Error", "code": 1000, "fields": {"AppName": "ledger.exe", "ModuleName": "ledger.exe"}}}
+  ]
+}

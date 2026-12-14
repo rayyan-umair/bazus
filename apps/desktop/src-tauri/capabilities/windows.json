@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "windows",
+  "description": "The pages may listen for news. Everything else goes through the commands in commands.rs.",
+  "windows": ["main", "panel"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

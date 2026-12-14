@@ -1,0 +1,20 @@
+[package]
+name = "bazus-view"
+description = "Turns records and findings into what a screen can show"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+bazus-engine.workspace = true
+bazus-model.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+bazus-lab.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

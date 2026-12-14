@@ -1,0 +1,15 @@
+{
+  "number": 7,
+  "title": "The power goes out",
+  "what_happens": "The PC loses power at night. The logs cannot know why, and the right answer is to say so.",
+  "method": "replay",
+  "length": "4d",
+  "expect": {
+    "rule": "sudden-restart",
+    "confidence": "unknown"
+  },
+  "story": [
+    {"at": "4d 03:12", "event": {"source": "Kernel-Power", "code": 41, "level": "critical", "fields": {"BugcheckCode": "0", "PowerButtonTimestamp": "0"}}},
+    {"at": "4d 03:13", "event": {"source": "EventLog", "code": 6008}}
+  ]
+}

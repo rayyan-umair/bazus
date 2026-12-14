@@ -1,0 +1,131 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  bazus · live
+#  The fault lab, for real, on a fresh Windows machine borrowed from GitHub.
+#
+#  Rayyan
+# ═══════════════════════════════════════════════════════════════════════
+#
+# Replays prove that the rules reason as intended. This proves that the
+# recorder sees real Windows, and that the rules agree with what it sees.
+# Every fault gets its own fresh virtual machine, so one cannot spoil the next.
+#
+# These machines are an hour old, so a fault that needs a day of history may
+# rightly say "possible" where a lived-in PC would say "likely". The summary of
+# each run says which mark each fault got. A miss does not fail the run: it is
+# a result. A script that breaks does.
+
+name: live
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    branches: [main]
+    paths: [crates/engine/**, crates/recorder/**, lab/**, .github/workflows/live.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the command line tool
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked --package bazus-cli
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bazus
+          path: target/release/bazus.exe
+
+  fault:
+    name: Fault ${{ matrix.fault }}
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        # Not here: 02 needs four days, 12 starves the machine running this
+        # job, 16 fills the drive it writes to, and 24 cuts its network.
+        fault:
+          - 10-runaway-process
+          - 21-scheduled-job-fails
+          - 17-dying-disk
+          - 09-backup-meets-scan
+          - 01-driver-breaks-printing
+          - 03-app-update-crash
+          - 20-service-cannot-start
+          - 11-memory-leak
+          - 13-handle-leak
+    defaults:
+      run:
+        # Windows PowerShell 5.1, which fault 17 needs and every PC has.
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: bazus
+          path: tools
+      - name: Record, wait, break, judge
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:Path = "$PWD\tools;$env:Path"
+          New-Item out -ItemType Directory | Out-Null
+          Start-Process bazus.exe -ArgumentList record -WindowStyle Hidden
+          # Five minutes to take a first look, as on any test machine.
+          Start-Sleep -Seconds 300
+          # Through cmd, because Windows PowerShell 5.1 treats a program's
+          # error output as its own error, and doctor reports trouble there.
+          cmd /c "bazus doctor > out\doctor.txt 2>&1"
+          Get-Content out/doctor.txt
+          & ".\lab\faults\${{ matrix.fault }}\run.ps1" -OnATestMachine *>&1 | Tee-Object out/result.txt
+          cmd /c "bazus problems > out\problems.txt 2>&1"
+          Get-Content out/problems.txt
+      - name: Summary
+        if: always()
+        run: |
+          $line = Select-String -Path out/result.txt -Pattern '^Fault \d+, ' -ErrorAction SilentlyContinue |
+            Select-Object -Last 1
+          $text = if ($line) { $line.Line } else { 'Fault ${{ matrix.fault }}: the script did not finish' }
+          $text | Set-Content out/mark.txt
+          "### $text" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-${{ matrix.fault }}
+          path: out
+
+  report:
+    name: All marks
+    needs: fault
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: live-*
+          path: marks
+      - name: One table
+        run: |
+          {
+            echo "## Live fault lab"
+            echo
+            echo "Each fault ran on its own fresh Windows machine from GitHub. Open a fault's artifact for"
+            echo "what Bazus said and what it could see (\`doctor.txt\`)."
+            echo
+            echo "| Fault | Mark |"
+            echo "| --- | --- |"
+            for file in marks/*/mark.txt; do
+              line=$(head -n 1 "$file" | tr -d '\r')
+              echo "| ${line%%: *} | ${line##*: } |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,21 @@
+{
+  "number": 21,
+  "title": "A scheduled job keeps failing",
+  "what_happens": "A nightly export points at a program that was removed.",
+  "method": "induced",
+  "length": "8d",
+  "expect": {
+    "rule": "task-failing",
+    "confidence": "likely",
+    "culprit": "Nightly Export"
+  },
+  "live": {
+    "rule": "task-failing",
+    "culprit": "Bazus Lab Job",
+    "confidence": "likely"
+  },
+  "story": [
+    {"at": "2d 02:00", "event": {"source": "TaskScheduler", "code": 201, "level": "info", "fields": {"TaskName": "\\Nightly Export", "ResultCode": "0"}}, "every": "1d", "times": 3},
+    {"at": "5d 02:00", "event": {"source": "TaskScheduler", "code": 201, "level": "info", "fields": {"TaskName": "\\Nightly Export", "ResultCode": "2147942402"}}, "every": "1d", "times": 4}
+  ]
+}

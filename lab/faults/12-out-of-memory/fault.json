@@ -1,0 +1,21 @@
+{
+  "number": 12,
+  "title": "The PC runs out of memory",
+  "what_happens": "A virtual machine is opened on a PC that cannot hold it.",
+  "method": "induced",
+  "length": "5d",
+  "expect": {
+    "rule": "memory-full",
+    "confidence": "likely",
+    "culprit": "vmware-vmx.exe"
+  },
+  "live": {
+    "rule": "memory-full",
+    "culprit": "powershell.exe",
+    "confidence": "likely"
+  },
+  "story": [
+    {"from": "5d 13:00", "to": "5d 13:20", "load": {"memory": 97, "disk": 70, "processes": [{"name": "vmware-vmx.exe", "memory_mb": 12100}, {"name": "msedge.exe", "memory_mb": 1900}]}},
+    {"at": "5d 13:06", "event": {"source": "Resource-Exhaustion-Detector", "code": 2004, "level": "warning"}}
+  ]
+}

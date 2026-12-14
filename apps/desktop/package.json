@@ -1,0 +1,15 @@
+{
+  "name": "bazus-desktop",
+  "description": "Builds the Bazus desktop app",
+  "author": "Rayyan",
+  "license": "MIT",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

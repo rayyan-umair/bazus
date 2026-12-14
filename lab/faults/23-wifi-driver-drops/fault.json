@@ -1,0 +1,17 @@
+{
+  "number": 23,
+  "title": "A Wi-Fi driver drops the connection",
+  "what_happens": "After a driver update, the laptop loses the office network every few minutes.",
+  "method": "replay",
+  "length": "8d",
+  "expect": {
+    "rule": "wifi-drops",
+    "confidence": "likely",
+    "culprit": "Intel Wi-Fi 6E AX211"
+  },
+  "story": [
+    {"at": "7d 08:40", "change": {"kind": "driver", "subject": "Intel Wi-Fi 6E AX211", "before": "22.240", "after": "23.10", "hints": ["Net"]}},
+    {"at": "7d 09:10", "event": {"source": "WLAN-AutoConfig", "code": 8003, "level": "info", "fields": {"SSID": "Office"}}, "every": "17m", "times": 6},
+    {"at": "7d 09:10:20", "event": {"source": "WLAN-AutoConfig", "code": 8001, "level": "info", "fields": {"SSID": "Office"}}, "every": "17m", "times": 6}
+  ]
+}

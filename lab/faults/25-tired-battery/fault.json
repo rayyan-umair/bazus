@@ -1,0 +1,16 @@
+{
+  "number": 25,
+  "title": "A worn-out battery",
+  "what_happens": "A four-year-old laptop battery holds half of what it did.",
+  "method": "replay",
+  "length": "4d",
+  "expect": {
+    "rule": "battery-worn",
+    "confidence": "likely",
+    "culprit": "Battery"
+  },
+  "story": [
+    {"at": "1d 12:00", "reading": {"kind": "battery_health", "subject": "Battery", "value": 53}},
+    {"at": "4d 12:00", "reading": {"kind": "battery_health", "subject": "Battery", "value": 52}}
+  ]
+}

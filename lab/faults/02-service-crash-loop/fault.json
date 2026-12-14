@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "title": "A service crashes over and over",
+  "what_happens": "A service falls over several times a day. Nothing about it changed, but every crash report names the same file.",
+  "method": "induced",
+  "length": "6d",
+  "expect": {
+    "rule": "service-crash-loop",
+    "confidence": "possible",
+    "culprit": "scanhook64.dll"
+  },
+  "live": {
+    "rule": "service-crash-loop",
+    "confidence": "unknown"
+  },
+  "story": [
+    {"at": "4d 09:00", "event": {"source": "Service Control Manager", "code": 7031, "fields": {"param1": "Document Scanner Service"}}, "every": "5h", "times": 5},
+    {"at": "4d 08:59:58", "event": {"source": "Application Error", "code": 1000, "fields": {"AppName": "scansvc.exe", "ModuleName": "scanhook64.dll"}}, "every": "5h", "times": 5}
+  ]
+}

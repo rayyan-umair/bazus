@@ -1,0 +1,21 @@
+{
+  "number": 9,
+  "title": "A backup and a scan share one disk",
+  "what_happens": "Two disk-heavy jobs overlap. The processor is idle and every window freezes.",
+  "method": "induced",
+  "length": "5d",
+  "expect": {
+    "rule": "disk-contention",
+    "confidence": "likely",
+    "culprit": "nightfall.exe"
+  },
+  "live": {
+    "rule": "disk-contention",
+    "culprit": "powershell.exe",
+    "confidence": "likely"
+  },
+  "story": [
+    {"from": "5d 14:30", "to": "5d 14:32", "load": {"disk": 60, "cpu": 18, "processes": [{"name": "nightfall.exe", "io_mb_s": 40}, {"name": "MsMpEng.exe", "io_mb_s": 8}]}},
+    {"from": "5d 14:32:10", "to": "5d 14:38", "load": {"disk": 99, "cpu": 24, "processes": [{"name": "nightfall.exe", "io_mb_s": 96, "memory_mb": 210}, {"name": "MsMpEng.exe", "io_mb_s": 31, "memory_mb": 420}, {"name": "msedge.exe", "io_mb_s": 3, "memory_mb": 2300}]}}
+  ]
+}

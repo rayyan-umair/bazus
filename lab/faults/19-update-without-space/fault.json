@@ -1,0 +1,17 @@
+{
+  "number": 19,
+  "title": "An update fails because the disk is full",
+  "what_happens": "The same update fails every night with the code that means: disk full.",
+  "method": "replay",
+  "length": "8d",
+  "expect": {
+    "rule": "update-failing",
+    "confidence": "likely",
+    "culprit": "Disk space"
+  },
+  "story": [
+    {"at": "4d 12:00", "reading": {"kind": "disk_free", "subject": "C:", "value": 7}},
+    {"at": "6d 12:00", "reading": {"kind": "disk_free", "subject": "C:", "value": 6.4}},
+    {"at": "5d 02:10", "event": {"source": "WindowsUpdateClient", "code": 20, "fields": {"errorCode": "0x80070070", "updateTitle": "2026-02 Cumulative Update for Windows 11"}}, "every": "1d", "times": 3}
+  ]
+}

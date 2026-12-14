@@ -1,0 +1,20 @@
+{
+  "number": 11,
+  "title": "An app leaks memory",
+  "what_happens": "A photo editor grows from one gigabyte to nine over three hours and never shrinks.",
+  "method": "induced",
+  "length": "5d",
+  "expect": {
+    "rule": "memory-leak",
+    "confidence": "likely",
+    "culprit": "lumen.exe"
+  },
+  "live": {
+    "rule": "memory-leak",
+    "culprit": "powershell.exe",
+    "confidence": "likely"
+  },
+  "story": [
+    {"from": "5d 11:40", "to": "5d 14:45", "load": {"memory": [48, 84], "processes": [{"name": "lumen.exe", "memory_mb": [1100, 9200], "cpu": 1}, {"name": "msedge.exe", "memory_mb": 2300, "cpu": 4}]}}
+  ]
+}

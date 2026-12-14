@@ -1,0 +1,26 @@
+{
+  "number": 24,
+  "title": "A wrong DNS server",
+  "what_happens": "Somebody types the wrong DNS address. The network is fine, and no website opens.",
+  "method": "induced",
+  "length": "7d",
+  "expect": {
+    "rule": "names-not-found",
+    "confidence": "likely",
+    "culprit": "DNS servers"
+  },
+  "live": {
+    "rule": "names-not-found",
+    "culprit": "DNS servers",
+    "confidence": "likely"
+  },
+  "story": [
+    {"at": "6d 11:00", "change": {"kind": "setting", "subject": "DNS servers", "before": "automatic", "after": "192.0.2.1"}},
+    {"at": "6d 11:04", "event": {"source": "DNS Client Events", "code": 1014, "level": "warning", "fields": {"QueryName": "mail.example.com"}}},
+    {"at": "6d 11:07", "event": {"source": "DNS Client Events", "code": 1014, "level": "warning", "fields": {"QueryName": "www.example.org"}}},
+    {"at": "6d 11:10", "event": {"source": "DNS Client Events", "code": 1014, "level": "warning", "fields": {"QueryName": "time.windows.com"}}},
+    {"at": "6d 11:13", "event": {"source": "DNS Client Events", "code": 1014, "level": "warning", "fields": {"QueryName": "www.example.net"}}},
+    {"at": "6d 11:16", "event": {"source": "DNS Client Events", "code": 1014, "level": "warning", "fields": {"QueryName": "cdn.example.com"}}},
+    {"at": "6d 11:19", "event": {"source": "DNS Client Events", "code": 1014, "level": "warning", "fields": {"QueryName": "mail.example.com"}}}
+  ]
+}

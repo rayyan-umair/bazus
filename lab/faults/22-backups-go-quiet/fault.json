@@ -1,0 +1,16 @@
+{
+  "number": 22,
+  "title": "Backups stop without an error",
+  "what_happens": "Somebody disables the backup service. Nothing fails, because nothing runs.",
+  "method": "replay",
+  "length": "14d",
+  "expect": {
+    "rule": "backup-stopped",
+    "confidence": "likely",
+    "culprit": "Nightfall Backup"
+  },
+  "story": [
+    {"at": "1d 19:00", "event": {"source": "TaskScheduler", "code": 201, "level": "info", "fields": {"TaskName": "\\Nightfall Backup", "ResultCode": "0"}}, "every": "1d", "times": 5},
+    {"at": "6d 09:30", "change": {"kind": "service", "subject": "Nightfall Backup", "before": "Automatic", "after": "Disabled"}}
+  ]
+}

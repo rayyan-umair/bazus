@@ -1,0 +1,20 @@
+{
+  "number": 13,
+  "title": "A process never closes what it opens",
+  "what_happens": "A tray tool opens a handle on every poll. Its memory looks fine.",
+  "method": "induced",
+  "length": "5d",
+  "expect": {
+    "rule": "handle-leak",
+    "confidence": "likely",
+    "culprit": "traywatch.exe"
+  },
+  "live": {
+    "rule": "handle-leak",
+    "culprit": "powershell.exe",
+    "confidence": "likely"
+  },
+  "story": [
+    {"from": "5d 09:00", "to": "5d 13:00", "load": {"processes": [{"name": "traywatch.exe", "memory_mb": 60, "handles": [900, 41000]}, {"name": "msedge.exe", "memory_mb": 2200, "handles": 3200}]}}
+  ]
+}

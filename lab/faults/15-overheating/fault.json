@@ -1,0 +1,16 @@
+{
+  "number": 15,
+  "title": "A laptop overheats",
+  "what_happens": "Under load, the firmware slows the processor down again and again.",
+  "method": "replay",
+  "length": "5d",
+  "expect": {
+    "rule": "running-hot",
+    "confidence": "possible",
+    "culprit": "Cooling"
+  },
+  "story": [
+    {"from": "5d 13:00", "to": "5d 14:40", "load": {"cpu": 80, "processes": [{"name": "render.exe", "cpu": 44, "memory_mb": 1800}, {"name": "msedge.exe", "cpu": 20, "memory_mb": 2000}, {"name": "dwm.exe", "cpu": 12, "memory_mb": 200}]}},
+    {"at": "5d 13:15", "event": {"source": "Kernel-Processor-Power", "code": 37, "level": "warning"}, "every": "25m", "times": 4}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "number": 1,
+  "title": "A crash after an unrelated update",
+  "what_happens": "The browser updates, and an hour later a game crashes twice. The two have nothing in common.",
+  "method": "replay",
+  "length": "8d",
+  "story": [
+    {"at": "7d 18:00", "change": {"kind": "app", "subject": "Harbor Browser", "before": "130", "after": "131"}},
+    {"at": "7d 19:00", "event": {"source": "Application Error", "code": 1000, "fields": {"AppName": "starfall.exe", "ModuleName": "starfall.exe"}}, "every": "40m", "times": 2}
+  ]
+}

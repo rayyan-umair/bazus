@@ -1,0 +1,16 @@
+{
+  "number": 18,
+  "title": "Losing power damages the file system",
+  "what_happens": "The PC loses power while writing. A few hours later, Windows finds damage.",
+  "method": "replay",
+  "length": "5d",
+  "expect": {
+    "rule": "damaged-file-system",
+    "confidence": "possible",
+    "culprit": "Sudden restart"
+  },
+  "story": [
+    {"at": "5d 08:30", "event": {"source": "Kernel-Power", "code": 41, "level": "critical", "fields": {"PowerButtonTimestamp": "0"}}},
+    {"at": "5d 11:05", "event": {"source": "Ntfs", "code": 55, "fields": {"DriveName": "D:"}}}
+  ]
+}

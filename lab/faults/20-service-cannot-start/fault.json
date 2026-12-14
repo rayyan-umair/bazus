@@ -1,0 +1,21 @@
+{
+  "number": 20,
+  "title": "A setting stops a service from starting",
+  "what_happens": "Somebody moves a program. Its service still points at the old place.",
+  "method": "induced",
+  "length": "7d",
+  "expect": {
+    "rule": "service-wont-start",
+    "confidence": "likely",
+    "culprit": "Scanner Service"
+  },
+  "live": {
+    "rule": "service-wont-start",
+    "culprit": "Bazus Lab Broken Service",
+    "confidence": "likely"
+  },
+  "story": [
+    {"at": "6d 10:00", "change": {"kind": "service", "subject": "Scanner Service", "before": "C:\\Scanner\\scan.exe", "after": "C:\\Tools\\scan.exe"}},
+    {"at": "6d 10:02", "event": {"source": "Service Control Manager", "code": 7000, "fields": {"param1": "Scanner Service", "param2": "%%2"}}, "every": "3h", "times": 4}
+  ]
+}

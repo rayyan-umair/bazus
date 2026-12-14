@@ -1,0 +1,52 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  bazus · release
+#  Push a tag like v1.0.0. This builds everything and prepares a draft.
+#
+#  Rayyan
+# ═══════════════════════════════════════════════════════════════════════
+
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      # Nothing is released that does not pass the fault lab.
+      - run: cargo test --workspace --locked
+      - run: npm ci --prefix apps/interface
+      - run: npm ci --prefix apps/desktop
+      - run: npm run build
+        working-directory: apps/desktop
+      # Microsoft's runtime is built in, so bazus.exe runs on a fresh PC.
+      - run: cargo build --release --locked --package bazus-cli
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - run: npm run --prefix apps/interface build:office
+      - name: Collect
+        run: |
+          New-Item -ItemType Directory out, tools/office-pages -Force | Out-Null
+          Copy-Item apps/desktop/src-tauri/target/release/bundle/nsis/*.exe out
+          Copy-Item target/release/bazus.exe tools
+          Copy-Item apps/interface/dist/office/* tools/office-pages -Recurse
+          Compress-Archive tools/bazus.exe, tools/office-pages out/bazus-command-line-and-office.zip
+          Get-ChildItem out -File | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content fingerprints.txt
+          Move-Item fingerprints.txt out
+      - name: Prepare a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem out).FullName --draft --title "Bazus $env:GITHUB_REF_NAME" --notes-file CHANGELOG.md

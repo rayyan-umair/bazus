@@ -1,0 +1,19 @@
+{
+  "number": 6,
+  "title": "A graphics driver causes blue screens",
+  "what_happens": "After a new graphics driver, Windows stops twice with code 0x116, the one that means graphics.",
+  "method": "replay",
+  "length": "8d",
+  "expect": {
+    "rule": "blue-screen",
+    "confidence": "likely",
+    "culprit": "NVIDIA GeForce RTX 4060"
+  },
+  "story": [
+    {"at": "6d 18:00", "change": {"kind": "driver", "subject": "NVIDIA GeForce RTX 4060", "before": "31.0.15.5222", "after": "32.0.15.6094", "hints": ["Display"]}},
+    {"at": "6d 21:14", "event": {"source": "WER-SystemErrorReporting", "code": 1001, "fields": {"param1": "0x00000116 (0xffffa50f, 0xfffff803, 0x0, 0xd)"}}},
+    {"at": "6d 21:13", "event": {"source": "Kernel-Power", "code": 41, "level": "critical", "fields": {"BugcheckCode": "278"}}},
+    {"at": "7d 20:02", "event": {"source": "WER-SystemErrorReporting", "code": 1001, "fields": {"param1": "0x00000116 (0xffffa50f, 0xfffff803, 0x0, 0xd)"}}},
+    {"at": "7d 20:01", "event": {"source": "Kernel-Power", "code": 41, "level": "critical", "fields": {"BugcheckCode": "278"}}}
+  ]
+}

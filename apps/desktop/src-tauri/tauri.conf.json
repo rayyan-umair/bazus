@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Bazus",
+  "version": "1.0.0",
+  "identifier": "io.github.bazus.desktop",
+  "build": {
+    "beforeDevCommand": "npm --prefix ../interface run dev -- --mode desktop",
+    "beforeBuildCommand": "npm --prefix ../interface run build:desktop && npm --prefix ../interface run build:office",
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../../interface/dist/desktop"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Rayyan Umair",
+    "license": "MIT",
+    "category": "Utility",
+    "shortDescription": "Finds what broke your PC, and shows the proof",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "resources": { "../../interface/dist/office/": "office-pages/" },
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}

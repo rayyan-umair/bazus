@@ -1,0 +1,11 @@
+{
+  "number": 3,
+  "title": "It was broken before the update",
+  "what_happens": "The service crashed for days before the driver changed. The new driver is innocent.",
+  "method": "replay",
+  "length": "9d",
+  "story": [
+    {"at": "2d 10:00", "event": {"source": "Service Control Manager", "code": 7031, "fields": {"param1": "Print Spooler"}}, "every": "1d", "times": 6},
+    {"at": "6d 13:00", "change": {"kind": "driver", "subject": "Contoso Laser 400", "before": "3.2", "after": "3.3", "hints": ["Printer"]}}
+  ]
+}

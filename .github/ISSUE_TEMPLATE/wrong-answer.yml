@@ -1,0 +1,28 @@
+name: Bazus got it wrong
+description: It blamed the wrong thing, or missed something
+labels: [wrong answer]
+body:
+  - type: textarea
+    id: said
+    attributes:
+      label: What did Bazus say?
+      description: Copy it from the Problems screen, or from `bazus problems`. Check it for anything private first.
+    validations:
+      required: true
+  - type: textarea
+    id: truth
+    attributes:
+      label: What was it really, and how do you know?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: What Bazus can see
+      description: Run `bazus doctor` on that PC and paste everything it prints. It shows whether Bazus could see the trouble at all.
+      render: text
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 25H2

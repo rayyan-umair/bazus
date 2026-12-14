@@ -1,0 +1,15 @@
+[package]
+name = "bazus-engine"
+description = "Finds what went wrong and what most likely caused it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+bazus-model.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

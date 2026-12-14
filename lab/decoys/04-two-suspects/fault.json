@@ -1,0 +1,12 @@
+{
+  "number": 4,
+  "title": "Two related changes at once",
+  "what_happens": "Two printer drivers changed on the same day. Either could be it, so neither may be called likely.",
+  "method": "replay",
+  "length": "9d",
+  "story": [
+    {"at": "8d 09:00", "change": {"kind": "driver", "subject": "Contoso Laser 400", "before": "3.2", "after": "3.3", "hints": ["Printer"]}},
+    {"at": "8d 09:05", "change": {"kind": "driver", "subject": "Fabrikam PDF Printer", "before": "1.0", "after": "1.1", "hints": ["Printer"]}},
+    {"at": "8d 10:00", "event": {"source": "Service Control Manager", "code": 7031, "fields": {"param1": "Print Spooler"}}, "every": "20m", "times": 4}
+  ]
+}

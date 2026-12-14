@@ -1,0 +1,13 @@
+name: Something else
+description: A bug, an idea or a question
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would you like?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Bazus and Windows

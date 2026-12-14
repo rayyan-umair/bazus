@@ -1,0 +1,11 @@
+{
+  "number": 11,
+  "title": "A browser fills up over the morning",
+  "what_happens": "More and more tabs, and then it stays at two gigabytes for the rest of the day. That is work, not a leak.",
+  "method": "replay",
+  "length": "4d",
+  "story": [
+    {"from": "4d 08:50", "to": "4d 11:39", "load": {"cpu": 14, "memory": [38, 46], "processes": [{"name": "msedge.exe", "pid": 4120, "memory_mb": [900, 2100], "cpu": 4, "handles": 3100}]}},
+    {"from": "4d 11:40", "to": "4d 14:45", "load": {"cpu": 14, "memory": 47, "processes": [{"name": "msedge.exe", "pid": 4120, "memory_mb": 2150, "cpu": 4, "handles": 3200}]}}
+  ]
+}

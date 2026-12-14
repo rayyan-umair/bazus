@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directories: ["/", "/apps/desktop/src-tauri"]
+    schedule: { interval: monthly }
+    groups: { rust: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directories: ["/apps/interface", "/apps/desktop"]
+    schedule: { interval: monthly }
+    groups: { node: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }

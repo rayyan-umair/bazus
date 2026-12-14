@@ -1,0 +1,11 @@
+{
+  "number": 6,
+  "title": "The change was noticed late",
+  "what_happens": "Bazus was off overnight. The driver changed at some point in those hours, and so did the first crash.",
+  "method": "replay",
+  "length": "9d",
+  "story": [
+    {"at": "8d 08:30", "change": {"kind": "driver", "subject": "Contoso Laser 400", "before": "3.2", "after": "3.3", "hints": ["Printer"], "not_before": "7d 18:00"}},
+    {"at": "8d 07:50", "event": {"source": "Service Control Manager", "code": 7031, "fields": {"param1": "Print Spooler"}}, "every": "1h", "times": 3}
+  ]
+}

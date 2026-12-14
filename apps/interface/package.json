@@ -1,0 +1,36 @@
+{
+  "name": "bazus-interface",
+  "description": "The screens of Bazus: desktop app, office page and browser demo",
+  "author": "Rayyan",
+  "license": "MIT",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run build:desktop && npm run build:office && npm run build:demo",
+    "build:desktop": "tsc --noEmit && vite build --mode desktop --outDir dist/desktop",
+    "build:office": "tsc --noEmit && vite build --mode office --outDir dist/office",
+    "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist/demo",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src"
+  },
+  "dependencies": {
+    "@fontsource-variable/readex-pro": "^5.3.1",
+    "@fontsource-variable/reem-kufi": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

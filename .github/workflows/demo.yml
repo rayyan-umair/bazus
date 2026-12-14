@@ -1,0 +1,43 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  bazus · demo
+#  Publishes the browser demo. Choose "GitHub Actions" under Settings, Pages.
+#
+#  Rayyan
+# ═══════════════════════════════════════════════════════════════════════
+
+name: demo
+on:
+  push:
+    branches: [main]
+    paths: [apps/interface/**, .github/workflows/demo.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: apps/interface
+      - run: npm run build:demo
+        working-directory: apps/interface
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/interface/dist/demo
+      - id: deploy
+        uses: actions/deploy-pages@v4

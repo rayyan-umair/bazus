@@ -1,0 +1,11 @@
+{
+  "number": 5,
+  "title": "No history from before",
+  "what_happens": "Bazus was installed an hour before the trouble. It has no idea what normal looks like.",
+  "method": "replay",
+  "length": "3h",
+  "story": [
+    {"at": "1d 00:40", "change": {"kind": "driver", "subject": "Contoso Laser 400", "before": "3.2", "after": "3.3", "hints": ["Printer"]}},
+    {"at": "1d 01:00", "event": {"source": "Service Control Manager", "code": 7031, "fields": {"param1": "Print Spooler"}}, "every": "20m", "times": 4}
+  ]
+}

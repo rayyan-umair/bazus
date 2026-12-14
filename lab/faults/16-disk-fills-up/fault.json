@@ -1,0 +1,24 @@
+{
+  "number": 16,
+  "title": "A drive fills up",
+  "what_happens": "Free space falls a little every day until almost nothing is left.",
+  "method": "induced",
+  "length": "9d",
+  "expect": {
+    "rule": "disk-filling",
+    "confidence": "likely",
+    "culprit": "C:"
+  },
+  "live": {
+    "rule": "disk-filling",
+    "culprit": "C:",
+    "confidence": "likely"
+  },
+  "story": [
+    {"at": "1d 12:00", "reading": {"kind": "disk_free", "subject": "C:", "value": 31}},
+    {"at": "3d 12:00", "reading": {"kind": "disk_free", "subject": "C:", "value": 26}},
+    {"at": "5d 12:00", "reading": {"kind": "disk_free", "subject": "C:", "value": 20}},
+    {"at": "7d 12:00", "reading": {"kind": "disk_free", "subject": "C:", "value": 15}},
+    {"at": "9d 12:00", "reading": {"kind": "disk_free", "subject": "C:", "value": 9}}
+  ]
+}

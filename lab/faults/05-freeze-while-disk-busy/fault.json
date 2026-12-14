@@ -1,0 +1,18 @@
+{
+  "number": 5,
+  "title": "An app freezes while the disk is busy",
+  "what_happens": "A photo app stops responding twice. Both times the disk was saturated, so the app is the victim.",
+  "method": "replay",
+  "length": "5d",
+  "expect": {
+    "rule": "app-hang",
+    "confidence": "likely",
+    "culprit": "Disk"
+  },
+  "story": [
+    {"from": "4d 11:00", "to": "4d 11:01:30", "load": {"disk": 99, "processes": [{"name": "indexer.exe", "io_mb_s": 80}, {"name": "lumen.exe", "io_mb_s": 2, "memory_mb": 900}]}},
+    {"at": "4d 11:01", "event": {"source": "Application Hang", "code": 1002, "fields": {"AppName": "lumen.exe"}}},
+    {"from": "4d 15:00", "to": "4d 15:01:30", "load": {"disk": 99, "processes": [{"name": "indexer.exe", "io_mb_s": 80}, {"name": "lumen.exe", "io_mb_s": 2, "memory_mb": 900}]}},
+    {"at": "4d 15:01", "event": {"source": "Application Hang", "code": 1002, "fields": {"AppName": "lumen.exe"}}}
+  ]
+}

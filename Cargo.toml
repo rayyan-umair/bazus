@@ -1,0 +1,59 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  bazus · workspace
+#  One small crate per responsibility. Read them in this order:
+#  model → engine → store → recorder → view → everything else.
+#
+#  Rayyan
+# ═══════════════════════════════════════════════════════════════════════
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/model",
+    "crates/engine",
+    "crates/store",
+    "crates/recorder",
+    "crates/view",
+    "crates/casefile",
+    "crates/ask",
+    "crates/office",
+    "crates/lab",
+    "crates/cli",
+]
+# The desktop shell needs a webview toolkit to compile, so it is built on its
+# own. Everything above builds and tests on any machine with plain Rust.
+exclude = ["apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+authors = ["Rayyan Umair <rayyanxumair@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/rayyan-umair/bazus"
+homepage = "https://rayyan-umair.github.io/bazus/"
+
+[workspace.dependencies]
+bazus-model = { path = "crates/model" }
+bazus-engine = { path = "crates/engine" }
+bazus-store = { path = "crates/store" }
+bazus-recorder = { path = "crates/recorder" }
+bazus-view = { path = "crates/view" }
+bazus-casefile = { path = "crates/casefile" }
+bazus-ask = { path = "crates/ask" }
+bazus-lab = { path = "crates/lab" }
+bazus-office = { path = "crates/office" }
+
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tempfile = "3"
+
+[workspace.lints.rust]
+unused_must_use = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

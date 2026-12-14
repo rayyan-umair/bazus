@@ -1,0 +1,56 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  bazus · desktop
+#  The program people install: a tray icon, a recorder and one window.
+#
+#  Rayyan
+# ═══════════════════════════════════════════════════════════════════════
+
+[package]
+name = "bazus-desktop"
+description = "Finds what slowed, crashed or broke your PC, and shows the proof"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+authors = ["Rayyan Umair <rayyanxumair@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/rayyan-umair/bazus"
+homepage = "https://rayyan-umair.github.io/bazus/"
+
+# Stands apart from the main workspace. See the note in the root Cargo.toml.
+[workspace]
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+anyhow = "1"
+bazus-ask = { path = "../../../crates/ask" }
+bazus-casefile = { path = "../../../crates/casefile" }
+bazus-engine = { path = "../../../crates/engine" }
+bazus-model = { path = "../../../crates/model" }
+bazus-office = { path = "../../../crates/office" }
+bazus-recorder = { path = "../../../crates/recorder" }
+bazus-store = { path = "../../../crates/store" }
+bazus-view = { path = "../../../crates/view" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+
+# Windows Credential Manager keeps the AI key, the same place that keeps
+# passwords for network drives.
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[features]
+# Set by the Tauri command line when it builds an installer.
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

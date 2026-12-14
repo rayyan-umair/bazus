@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.gif binary
+*.ico binary
+Cargo.lock linguist-generated
+package-lock.json linguist-generated
+apps/interface/src/api/demo-data.json linguist-generated

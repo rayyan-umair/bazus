@@ -1,0 +1,10 @@
+{
+  "number": 10,
+  "title": "A short burst of disk activity",
+  "what_happens": "A large file is copied. The disk is busy for forty seconds and nobody notices.",
+  "method": "replay",
+  "length": "3d",
+  "story": [
+    {"from": "3d 12:00", "to": "3d 12:00:40", "load": {"disk": 100, "processes": [{"name": "explorer.exe", "io_mb_s": 400}]}}
+  ]
+}

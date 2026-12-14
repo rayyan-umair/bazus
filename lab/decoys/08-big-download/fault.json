@@ -1,0 +1,14 @@
+{
+  "number": 8,
+  "title": "A big download",
+  "what_happens": "Free space drops a lot in one day and then stays put. That is a download, not a trend.",
+  "method": "replay",
+  "length": "9d",
+  "story": [
+    {"at": "1d 12:00", "reading": {"kind": "disk_free", "subject": "D:", "value": 62}},
+    {"at": "2d 12:00", "reading": {"kind": "disk_free", "subject": "D:", "value": 61}},
+    {"at": "3d 12:00", "reading": {"kind": "disk_free", "subject": "D:", "value": 38}},
+    {"at": "5d 12:00", "reading": {"kind": "disk_free", "subject": "D:", "value": 38}},
+    {"at": "9d 12:00", "reading": {"kind": "disk_free", "subject": "D:", "value": 37.5}}
+  ]
+}

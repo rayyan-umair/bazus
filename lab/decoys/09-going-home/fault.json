@@ -1,0 +1,19 @@
+{
+  "number": 9,
+  "title": "Taking the laptop home",
+  "what_happens": "The laptop leaves the office network every evening and joins another one at home.",
+  "method": "replay",
+  "length": "6d",
+  "story": [
+    {"at": "1d 17:30", "event": {"source": "WLAN-AutoConfig", "code": 8003, "level": "info", "fields": {"SSID": "Office"}}},
+    {"at": "1d 18:20", "event": {"source": "WLAN-AutoConfig", "code": 8001, "level": "info", "fields": {"SSID": "Home"}}},
+    {"at": "2d 17:30", "event": {"source": "WLAN-AutoConfig", "code": 8003, "level": "info", "fields": {"SSID": "Office"}}},
+    {"at": "2d 18:20", "event": {"source": "WLAN-AutoConfig", "code": 8001, "level": "info", "fields": {"SSID": "Home"}}},
+    {"at": "3d 17:30", "event": {"source": "WLAN-AutoConfig", "code": 8003, "level": "info", "fields": {"SSID": "Office"}}},
+    {"at": "3d 18:20", "event": {"source": "WLAN-AutoConfig", "code": 8001, "level": "info", "fields": {"SSID": "Home"}}},
+    {"at": "4d 17:30", "event": {"source": "WLAN-AutoConfig", "code": 8003, "level": "info", "fields": {"SSID": "Office"}}},
+    {"at": "4d 18:20", "event": {"source": "WLAN-AutoConfig", "code": 8001, "level": "info", "fields": {"SSID": "Home"}}},
+    {"at": "5d 17:30", "event": {"source": "WLAN-AutoConfig", "code": 8003, "level": "info", "fields": {"SSID": "Office"}}},
+    {"at": "5d 18:20", "event": {"source": "WLAN-AutoConfig", "code": 8001, "level": "info", "fields": {"SSID": "Home"}}}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "number": 8,
+  "title": "The screen goes black for a moment",
+  "what_happens": "A new graphics driver stops and is restarted by Windows several times an evening.",
+  "method": "replay",
+  "length": "8d",
+  "expect": {
+    "rule": "display-reset",
+    "confidence": "likely",
+    "culprit": "AMD Radeon RX 7600"
+  },
+  "story": [
+    {"at": "7d 17:30", "change": {"kind": "driver", "subject": "AMD Radeon RX 7600", "before": "31.0.22", "after": "31.0.24", "hints": ["Display"]}},
+    {"at": "7d 19:05", "event": {"source": "Display", "code": 4101, "level": "warning"}, "every": "25m", "times": 4}
+  ]
+}

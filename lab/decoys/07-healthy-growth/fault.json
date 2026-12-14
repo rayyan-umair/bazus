@@ -1,0 +1,13 @@
+{
+  "number": 7,
+  "title": "An app that grows and shrinks",
+  "what_happens": "A video editor climbs to eight gigabytes during each export and gives it all back.",
+  "method": "replay",
+  "length": "4d",
+  "story": [
+    {"from": "4d 9:00", "to": "4d 9:50", "load": {"memory": [45, 80], "cpu": 40, "processes": [{"name": "cutter.exe", "pid": 5000, "memory_mb": [1200, 8000], "cpu": 30}]}},
+    {"from": "4d 10:00", "to": "4d 10:50", "load": {"memory": [45, 80], "cpu": 40, "processes": [{"name": "cutter.exe", "pid": 5000, "memory_mb": [1200, 8000], "cpu": 30}]}},
+    {"from": "4d 11:00", "to": "4d 11:50", "load": {"memory": [45, 80], "cpu": 40, "processes": [{"name": "cutter.exe", "pid": 5000, "memory_mb": [1200, 8000], "cpu": 30}]}},
+    {"from": "4d 12:00", "to": "4d 12:50", "load": {"memory": [45, 80], "cpu": 40, "processes": [{"name": "cutter.exe", "pid": 5000, "memory_mb": [1200, 8000], "cpu": 30}]}}
+  ]
+}
