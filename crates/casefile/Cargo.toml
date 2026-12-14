@@ -13,8 +13,8 @@ bazus-model.workspace = true
 regex = "1"
 serde.workspace = true
 serde_json.workspace = true
-sha2 = "0.10"
-zip = { version = "4", default-features = false, features = ["deflate"] }
+sha2 = "0.11"
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 tempfile.workspace = true

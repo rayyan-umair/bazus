@@ -10,7 +10,7 @@ license.workspace = true
 [dependencies]
 bazus-model.workspace = true
 bazus-engine.workspace = true
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
