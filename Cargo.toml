@@ -40,7 +40,6 @@ bazus-store = { path = "crates/store" }
 bazus-recorder = { path = "crates/recorder" }
 bazus-view = { path = "crates/view" }
 bazus-casefile = { path = "crates/casefile" }
-bazus-ask = { path = "crates/ask" }
 bazus-lab = { path = "crates/lab" }
 bazus-office = { path = "crates/office" }
 

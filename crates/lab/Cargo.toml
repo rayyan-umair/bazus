@@ -6,13 +6,17 @@ edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-bazus-engine.workspace = true
 bazus-model.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+bazus-engine.workspace = true
 
 [lints]
 workspace = true

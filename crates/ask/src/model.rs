@@ -196,10 +196,32 @@ mod tests {
         );
         let seen = std::thread::spawn(move || {
             let (mut socket, _) = listener.accept().unwrap();
-            let mut request = vec![0; 64 * 1024];
-            let length = socket.read(&mut request).unwrap();
+            // Read the whole request before answering. Windows resets a
+            // connection that is closed with unread bytes in it, and the
+            // client would then see a broken connection instead of the reply.
+            let mut request = Vec::new();
+            let mut chunk = [0; 4096];
+            loop {
+                let length = socket.read(&mut chunk).unwrap();
+                request.extend_from_slice(&chunk[..length]);
+                let text = String::from_utf8_lossy(&request).to_ascii_lowercase();
+                if let Some(end) = text.find("\r\n\r\n") {
+                    let body = text[..end]
+                        .lines()
+                        .find_map(|line| line.strip_prefix("content-length:"))
+                        .and_then(|value| value.trim().parse::<usize>().ok())
+                        .unwrap_or(0);
+                    if request.len() >= end + 4 + body {
+                        break;
+                    }
+                }
+                if length == 0 {
+                    break;
+                }
+            }
             socket.write_all(reply.as_bytes()).unwrap();
-            String::from_utf8_lossy(&request[..length]).into_owned()
+            socket.flush().unwrap();
+            String::from_utf8_lossy(&request).into_owned()
         });
         (address, seen)
     }
