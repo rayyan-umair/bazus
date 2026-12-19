@@ -18,7 +18,8 @@ The first version, with everything in it:
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
 - Security: zip 9 for case files (several extraction fixes) and the SQLite inside rusqlite 0.44 (CVE fix);
-  the office server moved to axum-server 0.9, and the command line from chrono to jiff
+  the office server moved to axum-server 0.9, and the command line from chrono to jiff 1;
+  sha2 0.11, tower-http 0.7, winreg 0.56, windows-sys 0.101, base64 0.23 and getrandom 0.4
 - README rewritten, with pictures of every screen and of the setup window
 - A setup window for people who would rather not use a command line: how the PC is used, start and
   notification settings, joining an office with its file, creating an office with its certificates, people and

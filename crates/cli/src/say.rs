@@ -13,7 +13,7 @@ use jiff::{tz::TimeZone, Timestamp};
 
 pub fn time(at: Moment) -> String {
     Timestamp::from_millisecond(at)
-        .map_or("?".into(), |t| t.to_zoned(TimeZone::system()).strftime("%d %b %H:%M").to_string())
+        .map_or("?".into(), |t| t.to_zoned_datetime(TimeZone::system()).strftime("%d %b %H:%M").to_string())
 }
 
 /// Log text and case files come from elsewhere. Control characters in them
