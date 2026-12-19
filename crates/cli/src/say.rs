@@ -9,10 +9,11 @@ use std::io::{IsTerminal, Write};
 
 use bazus_engine::differences::Difference;
 use bazus_model::{Confidence, Finding, Moment, Role};
-use chrono::{Local, TimeZone};
+use jiff::{tz::TimeZone, Timestamp};
 
 pub fn time(at: Moment) -> String {
-    Local.timestamp_millis_opt(at).single().map_or("?".into(), |t| t.format("%d %b %H:%M").to_string())
+    Timestamp::from_millisecond(at)
+        .map_or("?".into(), |t| t.to_zoned(TimeZone::system()).strftime("%d %b %H:%M").to_string())
 }
 
 /// Log text and case files come from elsewhere. Control characters in them
@@ -80,5 +81,18 @@ mod tests {
     #[test]
     fn log_text_cannot_drive_the_terminal() {
         assert!(!super::safe("ok\x1b[2J\r\ngone").chars().any(char::is_control));
+    }
+}
+
+#[cfg(test)]
+mod time_tests {
+    #[test]
+    fn a_moment_reads_as_day_month_and_time() {
+        let text = super::time(1_765_000_000_000);
+        let parts: Vec<&str> = text.split(' ').collect();
+        assert_eq!(parts.len(), 3, "{text}");
+        assert_eq!(parts[0].len(), 2, "{text}");
+        assert_eq!(parts[2].len(), 5, "{text}");
+        assert_eq!(super::time(i64::MAX), "?");
     }
 }

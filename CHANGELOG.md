@@ -17,6 +17,8 @@ The first version, with everything in it:
 - Optional questions to a language model, with evidence required
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
+- Security: zip 9 for case files (several extraction fixes) and the SQLite inside rusqlite 0.44 (CVE fix);
+  the office server moved to axum-server 0.9, and the command line from chrono to jiff
 - README rewritten, with pictures of every screen and of the setup window
 - A setup window for people who would rather not use a command line: how the PC is used, start and
   notification settings, joining an office with its file, creating an office with its certificates, people and
