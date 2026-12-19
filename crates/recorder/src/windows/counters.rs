@@ -12,8 +12,8 @@ use windows_sys::Win32::{
     Foundation::FILETIME,
     System::{
         Performance::{
-            PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhGetFormattedCounterValue,
-            PdhOpenQueryW, PDH_FMT_COUNTERVALUE, PDH_FMT_DOUBLE, PDH_HCOUNTER, PDH_HQUERY,
+            PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhGetFormattedCounterArrayW,
+            PdhOpenQueryW, PDH_FMT_COUNTERVALUE_ITEM_W, PDH_FMT_DOUBLE, PDH_HCOUNTER, PDH_HQUERY,
         },
         ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS},
         SystemInformation::{GetSystemTimeAsFileTime, GlobalMemoryStatusEx, MEMORYSTATUSEX},
@@ -117,8 +117,10 @@ struct DiskCounter {
 impl DiskCounter {
     fn open() -> Result<Self> {
         // "% Disk Time" can read 400 on a fast drive. Idle time cannot lie:
-        // a disk is busy whenever it is not idle.
-        let path = wide(r"\PhysicalDisk(_Total)\% Idle Time");
+        // a disk is busy whenever it is not idle. Every disk is read on its
+        // own: "_Total" averages them, so one disk at 100% beside an idle one
+        // would read 50% and the PC would never look disk bound.
+        let path = wide(r"\PhysicalDisk(*)\% Idle Time");
         // SAFETY: `path` is zero-terminated and outlives both calls. The query
         // is closed in `drop`.
         unsafe {
@@ -134,18 +136,63 @@ impl DiskCounter {
         }
     }
 
+    /// How busy the busiest disk was since the last call.
     fn busy(&mut self) -> Option<f32> {
+        const PDH_MORE_DATA: u32 = 0x8000_07D2;
         // SAFETY: both handles were opened together and are still open. The
-        // union is read as the type that was asked for.
+        // first call only asks for the size; the buffer is u64-aligned, at
+        // least that size, and lives until the items are read. Each name is a
+        // zero-terminated string inside that buffer, and the union is read as
+        // the type that was asked for.
         unsafe {
             if PdhCollectQueryData(self.query) != 0 {
                 return None;
             }
-            let mut value: PDH_FMT_COUNTERVALUE = zeroed();
-            let status =
-                PdhGetFormattedCounterValue(self.counter, PDH_FMT_DOUBLE, std::ptr::null_mut(), &mut value);
-            (status == 0).then(|| (100.0 - value.Anonymous.doubleValue as f32).clamp(0.0, 100.0))
+            let (mut bytes, mut count) = (0u32, 0u32);
+            let status = PdhGetFormattedCounterArrayW(
+                self.counter,
+                PDH_FMT_DOUBLE,
+                &mut bytes,
+                &mut count,
+                std::ptr::null_mut(),
+            );
+            if status != PDH_MORE_DATA || bytes == 0 {
+                return None;
+            }
+            let mut buffer = vec![0u64; (bytes as usize).div_ceil(8)];
+            let items = buffer.as_mut_ptr().cast::<PDH_FMT_COUNTERVALUE_ITEM_W>();
+            if PdhGetFormattedCounterArrayW(self.counter, PDH_FMT_DOUBLE, &mut bytes, &mut count, items) != 0
+            {
+                return None;
+            }
+            let disks = std::slice::from_raw_parts(items, count as usize)
+                .iter()
+                .filter(|item| item.FmtValue.CStatus == 0)
+                .map(|item| (from_wide(item.szName), item.FmtValue.Anonymous.doubleValue));
+            busiest(disks)
         }
+    }
+}
+
+/// The busiest single disk, from each disk's idle time. `_Total` is left out.
+fn busiest(disks: impl Iterator<Item = (String, f64)>) -> Option<f32> {
+    disks
+        .filter(|(name, _)| name != "_Total")
+        .map(|(_, idle)| (100.0 - idle as f32).clamp(0.0, 100.0))
+        .reduce(f32::max)
+}
+
+/// # Safety
+/// `text` must be null or point to a zero-terminated UTF-16 string.
+unsafe fn from_wide(text: *const u16) -> String {
+    if text.is_null() {
+        return String::new();
+    }
+    // SAFETY: the caller promises a zero-terminated string, so every unit up
+    // to and including the terminator can be read.
+    unsafe {
+        let length = (0..).take_while(|&i| *text.add(i) != 0).count();
+        String::from_utf16_lossy(std::slice::from_raw_parts(text, length))
     }
 }
 
@@ -158,6 +205,13 @@ impl Drop for DiskCounter {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn one_busy_disk_is_not_averaged_away() {
+        let disks = [("_Total".to_string(), 50.0), ("0 C:".to_string(), 0.0), ("1 D:".to_string(), 100.0)];
+        assert_eq!(super::busiest(disks.into_iter()), Some(100.0));
+        assert_eq!(super::busiest(std::iter::once(("_Total".to_string(), 20.0))), None);
+    }
+
     #[test]
     fn bazus_knows_its_own_weight() {
         let cost = super::own_cost().unwrap();

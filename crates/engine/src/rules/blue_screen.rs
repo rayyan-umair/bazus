@@ -5,9 +5,9 @@
 //  Rayyan
 // ═══════════════════════════════════════════════════════════════════════
 
-use bazus_model::{gap, ChangeKind, Confidence, Finding, FindingKind, Role};
+use bazus_model::{ChangeKind, Confidence, Finding, FindingKind, Role};
 
-use super::shared::{change_phrase, undo_step};
+use super::shared::{change_phrase, since_change, undo_step};
 use super::Rule;
 use crate::{
     draft::Draft,
@@ -74,11 +74,7 @@ fn check(window: &Window) -> Vec<Finding> {
             draft
                 .cause(confidence, &change.subject, format!("{} is a suspect", change_phrase(change)))
                 .note(change.at, Role::Cause, "Change history", describe(change).what)
-                .why(format!(
-                    "{explained} {} changed {} before the first one.",
-                    change.subject,
-                    gap(times[0] - change.at)
-                ))
+                .why(format!("{explained} The first one came {}.", since_change(change, times[0])))
                 .next(undo_step(change))
                 .finish()
         }

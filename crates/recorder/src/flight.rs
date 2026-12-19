@@ -16,7 +16,7 @@
 //!             └── from memory    └── until a minute after it ends
 //! ```
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, VecDeque};
 
 use bazus_model::{Moment, ProcessLoad, Sample, MINUTE, SECOND};
 
@@ -36,12 +36,18 @@ pub struct Flight {
     recent: VecDeque<(Sample, bool)>,
     last_kept: Moment,
     trouble_until: Moment,
+    /// Each running process's memory when it was first seen, so the app that
+    /// keeps growing is kept from its first megabytes on, long before it is
+    /// big enough to be among the largest. A leak is only provable with its
+    /// beginning.
+    first_memory: HashMap<(u32, String), f32>,
 }
 
 impl Flight {
     /// Takes the newest sample and returns whatever should be stored now.
     pub fn push(&mut self, sample: Sample) -> Vec<Sample> {
         let at = sample.at;
+        self.remember_sizes(&sample);
         let pause = self.recent.back().map_or(0, |(last, _)| at - last.at);
         let froze = (HOLE..SLEEP).contains(&pause);
         let strained = sample.cpu >= 90.0 || sample.disk >= 95.0 || sample.memory >= 93.0;
@@ -54,13 +60,14 @@ impl Flight {
             self.trouble_until = at + AFTERMATH;
         }
 
+        let first_memory = &self.first_memory;
         if at <= self.trouble_until {
             self.last_kept = at;
             let fresh = self.recent.iter_mut().filter(|(_, stored)| !stored);
             return fresh
                 .map(|(sample, stored)| {
                     *stored = true;
-                    trimmed(sample, 8)
+                    trimmed(sample, 8, first_memory)
                 })
                 .collect();
         }
@@ -68,9 +75,21 @@ impl Flight {
             self.last_kept = at;
             let (sample, stored) = self.recent.back_mut().expect("just pushed");
             *stored = true;
-            return vec![trimmed(sample, 4)];
+            return vec![trimmed(sample, 4, first_memory)];
         }
         Vec::new()
+    }
+}
+
+impl Flight {
+    fn remember_sizes(&mut self, sample: &Sample) {
+        let running: BTreeSet<(u32, &str)> =
+            sample.processes.iter().map(|p| (p.pid, p.name.as_str())).collect();
+        // Forget processes that ended, so a reused process id starts over.
+        self.first_memory.retain(|(pid, name), _| running.contains(&(*pid, name.as_str())));
+        for p in &sample.processes {
+            self.first_memory.entry((p.pid, p.name.clone())).or_insert(p.memory_mb);
+        }
     }
 }
 
@@ -78,9 +97,11 @@ impl Flight {
 ///
 /// Sorting by processor time alone would drop the app that quietly holds nine
 /// gigabytes, which is exactly the one the engine needs to see.
-fn trimmed(sample: &Sample, each: usize) -> Sample {
-    let measures: [fn(&ProcessLoad) -> f32; 4] =
-        [|p| p.cpu, |p| p.memory_mb, |p| p.io_mb_s, |p| p.handles as f32];
+fn trimmed(sample: &Sample, each: usize, first_memory: &HashMap<(u32, String), f32>) -> Sample {
+    let grown =
+        |p: &ProcessLoad| first_memory.get(&(p.pid, p.name.clone())).map_or(0.0, |first| p.memory_mb - first);
+    let measures: [&dyn Fn(&ProcessLoad) -> f32; 5] =
+        [&|p| p.cpu, &|p| p.memory_mb, &grown, &|p| p.io_mb_s, &|p| p.handles as f32];
     let mut chosen = BTreeSet::new();
     for measure in measures {
         let mut order: Vec<usize> = (0..sample.processes.len()).collect();
@@ -155,8 +176,32 @@ mod tests {
         };
         let mut processes: Vec<_> = (0..50).map(|n| process(n, 5.0, 10.0)).collect();
         processes.push(process(99, 0.0, 9_000.0));
-        let kept = trimmed(&Sample { processes, ..at(1, 1.0) }, 4);
+        let kept = trimmed(&Sample { processes, ..at(1, 1.0) }, 4, &HashMap::new());
         assert!(kept.processes.iter().any(|p| p.pid == 99));
-        assert!(kept.processes.len() <= 16);
+        assert!(kept.processes.len() <= 20);
+    }
+
+    #[test]
+    fn a_small_app_that_keeps_growing_is_kept_from_the_start() {
+        let process = |n: u32, memory_mb: f32| ProcessLoad {
+            pid: n,
+            parent: 0,
+            name: format!("p{n}"),
+            cpu: 0.0,
+            memory_mb,
+            io_mb_s: 0.0,
+            handles: 1,
+        };
+        let mut flight = Flight::default();
+        let mut kept_leak = Vec::new();
+        for minute in 0..10 {
+            // Ten big, steady apps, and one small app that grows 40 MB a minute.
+            let mut processes: Vec<_> = (0..10).map(|n| process(n, 2_000.0 + n as f32)).collect();
+            processes.push(process(99, 100.0 + minute as f32 * 40.0));
+            let stored = flight.push(Sample { processes, ..at(minute * 60, 1.0) });
+            kept_leak.extend(stored.iter().filter(|s| s.processes.iter().any(|p| p.pid == 99)).map(|s| s.at));
+        }
+        // From the second minute on, every stored sample has it.
+        assert!(kept_leak.len() >= 9, "{kept_leak:?}");
     }
 }

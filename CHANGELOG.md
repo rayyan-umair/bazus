@@ -17,6 +17,12 @@ The first version, with everything in it:
 - Optional questions to a language model, with evidence required
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
+- Disk use is read per disk and the busiest one counts; the average over all disks hid a full disk
+  beside an idle one (found by the live lab, fault 09)
+- The flight recorder keeps apps that keep growing from their first megabytes, so a leak is seen from
+  its start, not only once it is among the largest apps (found by the live lab, fault 11)
+- When a change is only known by its install day, Bazus no longer says a problem began "0 seconds
+  after" it; it says the problem began on or near that day
 - Security: zip 9 for case files (several extraction fixes) and the SQLite inside rusqlite 0.44 (CVE fix);
   the office server moved to axum-server 0.9, and the command line from chrono to jiff 1;
   sha2 0.11, tower-http 0.7, winreg 0.56, windows-sys 0.101, base64 0.23 and getrandom 0.4

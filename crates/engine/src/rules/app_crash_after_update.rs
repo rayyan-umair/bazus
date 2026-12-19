@@ -5,9 +5,11 @@
 //  Rayyan
 // ═══════════════════════════════════════════════════════════════════════
 
-use bazus_model::{gap, Finding, FindingKind};
+use bazus_model::{Finding, FindingKind};
 
-use super::shared::{app_crashes, change_phrase, crash_line, modules_of, plain, times_word, undo_step};
+use super::shared::{
+    app_crashes, change_phrase, crash_line, modules_of, plain, since_change, times_word, undo_step,
+};
 use super::Rule;
 use crate::{draft::Draft, suspects, Window};
 
@@ -37,9 +39,8 @@ fn check(window: &Window) -> Vec<Finding> {
         }
         let change = suspect.change;
         let mut why = format!(
-            "{app} crashed for the first time {} after {} changed, and {} in total.",
-            gap(times[0] - change.at),
-            change.subject,
+            "{app} crashed for the first time {}, and {} in total.",
+            since_change(change, times[0]),
             times_word(crashes.len()),
         );
         if let Some(doubt) = suspect.weighing.doubts() {

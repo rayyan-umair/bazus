@@ -5,9 +5,9 @@
 //  Rayyan
 // ═══════════════════════════════════════════════════════════════════════
 
-use bazus_model::{gap, ChangeKind, Finding, FindingKind, MINUTE};
+use bazus_model::{ChangeKind, Finding, FindingKind, MINUTE};
 
-use super::shared::{change_phrase, undo_step};
+use super::shared::{change_phrase, since_change, undo_step};
 use super::Rule;
 use crate::{draft::Draft, suspects, Window};
 
@@ -40,8 +40,8 @@ fn check(window: &Window) -> Vec<Finding> {
         Some(suspect) if suspect.weighing.linked => {
             let change = suspect.change;
             let why = format!(
-                "Lookups started failing {} after that setting changed. {}",
-                gap(times[0] - change.at),
+                "Lookups started failing {}. {}",
+                since_change(change, times[0]),
                 suspect.weighing.doubts().unwrap_or_default()
             );
             draft

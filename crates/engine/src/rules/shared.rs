@@ -61,6 +61,20 @@ pub fn gigabytes(megabytes: f32) -> String {
 }
 
 /// How a change is named at the start of a sentence.
+/// How long after a change something first went wrong, in words.
+///
+/// A change Bazus only knows from Windows' install date has no exact time,
+/// so an effect on that same day may have come first. Then it says so,
+/// instead of "0 seconds after".
+pub fn since_change(change: &Change, first: Moment) -> String {
+    if first >= change.at {
+        format!("{} after {} changed", bazus_model::gap(first - change.at), change.subject)
+    } else {
+        let what = if change.before.is_none() { "was installed" } else { "changed" };
+        format!("on or near the day {} {what}", change.subject)
+    }
+}
+
 pub fn change_phrase(change: &Change) -> String {
     let (name, new) = (&change.subject, change.before.is_none());
     match change.kind {
@@ -217,6 +231,21 @@ mod tests {
 
     fn history(shape: impl Fn(usize) -> f32) -> Vec<(Moment, f32)> {
         (0..120).map(|n| (n as Moment * 2 * MINUTE, shape(n))).collect()
+    }
+
+    #[test]
+    fn an_effect_before_an_inexact_install_is_not_after_it() {
+        let change = Change {
+            at: 10 * HOUR,
+            not_before: Some(0),
+            kind: ChangeKind::App,
+            subject: "Microsoft Edge".into(),
+            before: None,
+            after: Some("159".into()),
+            hints: vec![],
+        };
+        assert_eq!(since_change(&change, 2 * HOUR), "on or near the day Microsoft Edge was installed");
+        assert_eq!(since_change(&change, 10 * HOUR + 13 * MINUTE), "13 minutes after Microsoft Edge changed");
     }
 
     #[test]

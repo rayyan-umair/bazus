@@ -5,9 +5,11 @@
 //  Rayyan
 // ═══════════════════════════════════════════════════════════════════════
 
-use bazus_model::{gap, Confidence, Finding, FindingKind};
+use bazus_model::{Confidence, Finding, FindingKind};
 
-use super::shared::{change_phrase, faulting_modules_near, times_word, undo_step, SCM, SERVICE_CRASHED};
+use super::shared::{
+    change_phrase, faulting_modules_near, since_change, times_word, undo_step, SCM, SERVICE_CRASHED,
+};
 use super::Rule;
 use crate::{draft::Draft, suspects, Window};
 
@@ -36,9 +38,8 @@ fn check(window: &Window) -> Vec<Finding> {
         }
         let change = suspect.change;
         let mut why = format!(
-            "{service} first crashed {} after {} changed, and has crashed {} since.",
-            gap(times[0] - change.at),
-            change.subject,
+            "{service} first crashed {}, and has crashed {} since.",
+            since_change(change, times[0]),
             times_word(crashes.len()),
         );
         if let Some(module) = modules.first() {
