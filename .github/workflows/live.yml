@@ -35,7 +35,7 @@ jobs:
     name: Build the command line tool
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v5
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo build --release --locked --package bazus-cli
         env:
@@ -70,8 +70,8 @@ jobs:
         # Windows PowerShell 5.1, which fault 17 needs and every PC has.
         shell: powershell
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
         with:
           name: bazus
           path: tools
@@ -110,7 +110,7 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v4
         with:
           pattern: live-*
           path: marks
