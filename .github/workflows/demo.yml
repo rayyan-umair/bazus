@@ -40,4 +40,4 @@ jobs:
         with:
           path: apps/interface/dist/demo
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
