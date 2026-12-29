@@ -17,6 +17,7 @@ The first version, with everything in it:
 - Optional questions to a language model, with evidence required
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
+- A case study of the project in `docs/case-study.md`
 - First live run on GitHub's Windows machines recorded in `lab/live-results.md`: 7 of 9 right, 2 missed and
   fixed, none blamed wrongly
 - The checks run on a pinned Rust version (1.97.0), so a new compiler cannot break a release by itself

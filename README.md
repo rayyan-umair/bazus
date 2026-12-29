@@ -208,6 +208,7 @@ The code is complete. Its proof on real PCs is not, and that difference matters 
 
 | Document | Covers |
 |---|---|
+| [case-study.md](docs/case-study.md) | Why Bazus exists, the decisions behind it, and what the first real test taught |
 | [architecture.md](docs/architecture.md) | The parts, how data flows, what is kept where and for how long |
 | [how-it-decides.md](docs/how-it-decides.md) | The five questions behind *likely*, and Bazus's blind spots |
 | [privacy.md](docs/privacy.md) | Every source it reads, what it never reads, and what can ever leave the PC |
