@@ -19,6 +19,7 @@ The first version, with everything in it:
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
 - First live run on GitHub's Windows machines recorded in `lab/live-results.md`: 7 of 9 right, 2 missed and
   fixed, none blamed wrongly
+- The checks run on a pinned Rust version (1.97.0), so a new compiler cannot break a release by itself
 - The recorder sleeps until its next job instead of waking four times a second; one unused dependency is gone
 - Navigation: `Ctrl+F` searches, `Ctrl+Tab` steps through the screens, a screen opens with its list ready for
   the arrow keys, and Bazus reopens on the screen it was closed on

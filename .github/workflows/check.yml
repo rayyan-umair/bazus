@@ -24,7 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      # Pinned to the version every check was run with. A newer Rust can bring new lints overnight and turn a
+      # release red without any change here; raise this on purpose, in all four workflows.
+      - run: rustup toolchain install 1.97.0 --profile minimal --component clippy,rustfmt && rustup default 1.97.0
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
@@ -59,7 +61,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: rustup toolchain install 1.97.0 --profile minimal --component clippy,rustfmt && rustup default 1.97.0
       - run: cargo test --workspace --locked
       - run: npm ci --prefix apps/interface
       - run: npm run --prefix apps/interface build:desktop

@@ -28,7 +28,7 @@ fn check(window: &Window) -> Vec<Finding> {
         let lost = first.value - last.value;
         // Only project from at least three days. A single big download would
         // otherwise predict disaster by Thursday.
-        let days_left = (days >= 3.0 && lost > 1.0).then(|| last.value / (lost / days));
+        let days_left = (days >= 3.0 && lost > 1.0).then_some(last.value / (lost / days));
 
         let nearly_full = last.value < 5.0;
         let soon_full = last.value < 20.0 && days_left.is_some_and(|d| d < 14.0);
