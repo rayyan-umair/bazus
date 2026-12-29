@@ -28,7 +28,7 @@ pub fn parse(xml: &str) -> Option<Entry> {
     let text = |name| child(system, name).and_then(|n| n.text()).map(str::trim);
 
     let provider = child(system, "Provider")?;
-    let source = provider.attribute("Name").or(provider.attribute("EventSourceName"))?;
+    let source = provider.attribute("Name").or_else(|| provider.attribute("EventSourceName"))?;
     let level = match text("Level")? {
         "1" => Level::Critical,
         "2" => Level::Error,

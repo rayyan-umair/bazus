@@ -594,10 +594,25 @@ function Frame({
         {pretend && <p className="pretend">Demo. Nothing you enter is saved or sent.</p>}
       </aside>
       <section className="setup-main" aria-live="polite">
-        <div className="setup-page">{children}</div>
+        <div className="setup-page" onKeyDown={enterGoesOn}>
+          {children}
+        </div>
       </section>
     </div>
   );
+}
+
+/** Enter in a text field moves on, like in any form, when the step is complete. */
+function enterGoesOn(event: React.KeyboardEvent) {
+  const field = event.target as HTMLInputElement;
+  if (event.key !== "Enter" || field.tagName !== "INPUT" || ["checkbox", "radio"].includes(field.type)) return;
+  // A field inside its own small form, like "Save a join file", submits that form instead.
+  if (field.form) return;
+  const main = event.currentTarget.querySelector<HTMLButtonElement>(".setup-nav .button.main");
+  if (main && !main.disabled) {
+    event.preventDefault();
+    main.click();
+  }
 }
 
 function Choice({ picked, pick, title, text }: { picked: boolean; pick: () => void; title: string; text: string }) {

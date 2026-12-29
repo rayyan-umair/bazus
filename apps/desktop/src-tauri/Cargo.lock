@@ -508,7 +508,6 @@ dependencies = [
  "bazus-engine",
  "bazus-model",
  "rusqlite",
- "serde",
  "serde_json",
  "thiserror 2.0.21",
 ]

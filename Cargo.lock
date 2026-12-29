@@ -370,7 +370,6 @@ dependencies = [
  "bazus-engine",
  "bazus-model",
  "rusqlite",
- "serde",
  "serde_json",
  "tempfile",
  "thiserror",

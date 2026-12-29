@@ -125,7 +125,11 @@ export function Changes({ shown }: { shown: Snapshot }) {
         chosen={change && idOf(change)}
         choose={setChosen}
         order={{ key: "when", down: true }}
-        empty="No change matches. Clear the search, or show all."
+        empty={
+          changes.length === 0
+            ? "Nothing has changed since Bazus started: no driver, update, app, service or setting."
+            : "No change matches. Clear the search, or show all."
+        }
       />
       {change && <ChangeDetail change={change} now={now} />}
     </div>

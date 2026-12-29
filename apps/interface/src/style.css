@@ -137,9 +137,6 @@ kbd {
 .stray {
   fill: var(--saffron);
 }
-.thread {
-  fill: currentColor;
-}
 .soft {
   color: var(--bone-grey);
 }
@@ -495,6 +492,7 @@ label {
   margin: 0;
 }
 .switch input {
+  flex: none;
   width: 16px;
   height: 16px;
   margin: 2px 0 0;
@@ -1502,8 +1500,8 @@ mark {
 }
 .settings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: stretch;
 }
 .settings > .intro {
   grid-column: 1 / -1;
@@ -1531,10 +1529,17 @@ mark {
 .sign-in .field {
   flex: none;
 }
+.loading {
+  margin: 18vh auto;
+  color: var(--bone-grey);
+}
 .message {
-  margin: 14vh auto;
-  padding: 0 20px;
-  max-width: 520px;
+  margin: 12vh auto;
+  padding: 26px 28px;
+  max-width: 560px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1696,6 +1701,10 @@ code {
 .options legend {
   margin-bottom: 8px;
   color: var(--bone-grey);
+}
+/* Ten choices sit as two even rows when there is room for them. */
+.whole .options {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
 }
 .options.tall {
   grid-template-columns: 1fr;
@@ -1888,6 +1897,15 @@ form.inline .field {
   flex: 1;
   font-size: 12.5px;
 }
+.rows li .grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rows li .grow .quiet {
+  flex: none;
+}
 .rows li strong {
   font-weight: 500;
 }
@@ -1946,7 +1964,18 @@ form.inline {
 
 @media (max-width: 1200px) {
   .screen.beside {
-    grid-template-columns: minmax(0, 1fr) 270px;
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+  .screen.beside .table td.fill {
+    min-width: 120px;
+  }
+  /* The pane beside says what each process is, so the list can drop it. */
+  .screen.beside .name-cell .soft {
+    display: none;
+  }
+  /* The name is already saffron; the badge only repeats it. */
+  .screen.beside .name-cell mark {
+    display: none;
   }
   .screen.beside .wide-only {
     display: none;
@@ -1996,10 +2025,18 @@ form.inline {
   }
 }
 @media (max-width: 640px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
   .window {
     height: auto;
     min-height: 100vh;
-    grid-template: "side" auto "main" minmax(0, 1fr) "status" 30px / minmax(0, 1fr);
+    /* The page scrolls as a whole on a phone, so the middle row grows with
+       its content instead of sliding under the status bar. */
+    grid-template: "side" auto "main" 1fr "status" 30px / minmax(0, 1fr);
   }
   .side {
     flex-direction: row;

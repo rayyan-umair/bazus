@@ -37,12 +37,39 @@ const SCREENS: Screen[] = [
   ...(source.setup?.pretend ? (["Setup"] as const) : []),
 ];
 
+/** The screen open when Bazus was last closed. Storage can be missing or full. */
+const LAST = "bazus.screen";
+function lastScreen(): Screen {
+  try {
+    const saved = localStorage.getItem(LAST) as Screen | null;
+    if (saved && saved !== "Setup" && SCREENS.includes(saved)) return saved;
+  } catch {
+    /* No storage here: start at the top. */
+  }
+  return SCREENS[0]!;
+}
+
+/** Puts the keyboard in the new screen's main list, so the arrows work at once. */
+function focusList() {
+  requestAnimationFrame(() => document.querySelector<HTMLElement>("main .table")?.focus({ preventScroll: true }));
+}
+
 export function App() {
-  const [screen, setScreenNow] = useState<Screen>(SCREENS[0]!);
+  const [screen, setScreenNow] = useState<Screen>(lastScreen);
   const [wizard, setWizard] = useState(Boolean(source.setup) && location.hash === "#setup");
   const wizardOpen = useRef(wizard);
   wizardOpen.current = wizard;
-  const setScreen = (name: Screen) => (name === "Setup" ? setWizard(true) : setScreenNow(name));
+  const current = useRef(screen);
+  current.current = screen;
+  const setScreen = (name: Screen) => {
+    if (name === "Setup") return setWizard(true);
+    setScreenNow(name);
+    try {
+      localStorage.setItem(LAST, name);
+    } catch {
+      /* Remembering is a convenience, never a requirement. */
+    }
+  };
 
   useEffect(() => {
     const setup = source.setup;
@@ -63,21 +90,36 @@ export function App() {
   useEffect(() => source.thisPc?.onNews(load.reload), [load.reload]);
   useEvery(60_000, load.reload, Boolean(source.thisPc));
 
-  // "/" finds, and the number keys change screens, as long as nobody is typing.
+  // "/" or Ctrl+F finds, the number keys change screens, and Ctrl+Tab steps
+  // through them, as long as nobody is typing.
   useEffect(() => {
+    const find = (event: KeyboardEvent) => {
+      const search = document.querySelector<HTMLInputElement>("[data-search]");
+      if (!search) return;
+      event.preventDefault();
+      search.focus();
+      search.select();
+    };
     const press = (event: KeyboardEvent) => {
-      const typing = (event.target as HTMLElement).closest("input, textarea, select, [contenteditable]");
-      if (typing || wizardOpen.current || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === "/") {
-        const search = document.querySelector<HTMLInputElement>("[data-search]");
-        if (search) {
-          event.preventDefault();
-          search.focus();
-          search.select();
-        }
+      if (wizardOpen.current) return;
+      if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === "f") return find(event);
+      if (event.ctrlKey && event.key === "Tab") {
+        event.preventDefault();
+        const here = SCREENS.indexOf(current.current);
+        const step = event.shiftKey ? SCREENS.length - 1 : 1;
+        let next = SCREENS[(here + step) % SCREENS.length]!;
+        if (next === "Setup") next = SCREENS[(here + 2 * step) % SCREENS.length]!;
+        setScreen(next);
+        return focusList();
       }
+      const typing = (event.target as HTMLElement).closest("input, textarea, select, [contenteditable]");
+      if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "/") return find(event);
       const number = Number(event.key);
-      if (number >= 1 && number <= SCREENS.length) setScreen(SCREENS[number - 1]!);
+      if (number >= 1 && number <= SCREENS.length) {
+        setScreen(SCREENS[number - 1]!);
+        focusList();
+      }
     };
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
@@ -122,6 +164,7 @@ export function App() {
               type="button"
               aria-current={name === screen ? "page" : undefined}
               aria-keyshortcuts={String(n + 1)}
+              title={`${name} (${n + 1})`}
               onClick={() => setScreen(name)}
             >
               <span className="item">
@@ -141,6 +184,11 @@ export function App() {
         {screen === "Compare" && <Compare />}
         {screen === "Office" && <Office />}
         {screen === "Settings" && <Settings reload={load.reload} openSetup={() => setWizard(true)} />}
+        {!shown && !load.problem && (PC_SCREENS as readonly string[]).includes(screen) && (
+          <p className="loading" role="status">
+            Reading the history…
+          </p>
+        )}
         {shown && (
           <>
             {screen === "Problems" && <Problems shown={shown} showOnTimeline={showOnTimeline} reload={load.reload} />}

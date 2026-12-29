@@ -24,7 +24,8 @@ it writes that address in its own log, and Bazus keeps that entry.
 Everything above, in `%LOCALAPPDATA%\Bazus`, at most 256 MB. Other people who use the PC cannot open that
 folder unless they are administrators. An AI key you type in setup goes to Windows Credential Manager, never
 into a file. Most log entries below "error" are never stored. Uninstalling does not
-remove the folder, so delete it yourself when you no longer want the history.
+remove the folder, so delete it yourself when you no longer want the history, together with the **Bazus**
+entry in Credential Manager if you saved an AI key.
 
 ## Sends
 

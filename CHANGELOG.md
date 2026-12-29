@@ -1,11 +1,11 @@
 # Changelog
 
-## 1.0.0, not released yet
+## 1.0.0, 29 December 2026
 
 The first version, with everything in it:
 
 - Desktop app with Problems, Timeline, Processes, Events, Changes and Settings, a tray icon and a hotkey panel
-- Sortable tables, search on every screen, and keyboard shortcuts: `/` to search, arrow keys to move, 1 to 7 for screens
+- Sortable tables, search on every screen, and keyboard shortcuts: `/` to search, arrow keys to move, the number keys for screens
 - A timeline to point at and pull apart: exact readings under the pointer, drag to zoom, crashes and changes drawn through every graph
 - Recorder with flight recording and change tracking, without administrator rights
 - Cause engine with 25 rules and three levels of confidence
@@ -17,6 +17,16 @@ The first version, with everything in it:
 - Optional questions to a language model, with evidence required
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
+- First live run on GitHub's Windows machines recorded in `lab/live-results.md`: 7 of 9 right, 2 missed and
+  fixed, none blamed wrongly
+- The recorder sleeps until its next job instead of waking four times a second; one unused dependency is gone
+- Navigation: `Ctrl+F` searches, `Ctrl+Tab` steps through the screens, a screen opens with its list ready for
+  the arrow keys, and Bazus reopens on the screen it was closed on
+- Settings: cards in an even grid, dismissed problems as rows, and the AI providers in two even rows
+- Narrow windows: the process list drops what its side pane repeats instead of cutting columns off; on a
+  phone the page scrolls as a whole and nothing slides under the status bar
+- Empty screens say what is going on: nothing has gone wrong yet, or nothing has changed yet
+- Opening a case or a join file also offers "All files", for files renamed on their way
 - Disk use is read per disk and the busiest one counts; the average over all disks hid a full disk
   beside an idle one (found by the live lab, fault 09)
 - The flight recorder keeps apps that keep growing from their first megabytes, so a leak is seen from

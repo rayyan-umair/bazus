@@ -180,6 +180,9 @@ fn hide_names(text: String) -> String {
 // ── Cases ──────────────────────────────────────────────────────────────
 
 const CASE: (&str, &[&str]) = ("Bazus case", &["bazuscase"]);
+/// A file that was renamed on its way here, by a mail program say, can still
+/// be chosen. What is inside decides whether it is accepted.
+pub const ANY: (&str, &[&str]) = ("All files", &["*"]);
 
 #[tauri::command(async)]
 fn save_case(app: AppHandle, state: Managed<State>, note: String) -> Reply<Option<String>> {
@@ -202,7 +205,7 @@ fn save_case(app: AppHandle, state: Managed<State>, note: String) -> Reply<Optio
 
 #[tauri::command(async)]
 fn open_case(app: AppHandle, state: Managed<State>) -> Reply<bool> {
-    let chosen = app.dialog().file().add_filter(CASE.0, CASE.1).blocking_pick_file();
+    let chosen = app.dialog().file().add_filter(CASE.0, CASE.1).add_filter(ANY.0, ANY.1).blocking_pick_file();
     let Some(path) = chosen else { return Ok(false) };
     let case = bazus_casefile::read(&path.into_path().map_err(sentence)?).map_err(sentence)?;
     state.show_case(Some(case));
@@ -218,7 +221,7 @@ struct Comparison {
 
 #[tauri::command(async)]
 fn compare(app: AppHandle, state: Managed<State>) -> Reply<Option<Comparison>> {
-    let chosen = app.dialog().file().add_filter(CASE.0, CASE.1).blocking_pick_file();
+    let chosen = app.dialog().file().add_filter(CASE.0, CASE.1).add_filter(ANY.0, ANY.1).blocking_pick_file();
     let Some(path) = chosen else { return Ok(None) };
     let path = path.into_path().map_err(sentence)?;
     let other = bazus_casefile::read(&path).map_err(sentence)?;

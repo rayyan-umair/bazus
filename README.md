@@ -61,7 +61,8 @@ The design language is *a calm instrument*.
 - **Dark and warm.** A warm black background and bone-coloured text, for a tool that may stay open all day.
 - **One colour means "look here".** Saffron marks the cause and anything worth a look. Coral is what broke, indigo is information, moss is fine. Colour is never decoration.
 - **Dense, like the tools it replaces.** Sortable tables with 40-pixel rows and a detail pane beside them, a sidebar with live graphs, and a status bar that says how much history there is.
-- **Keyboard first.** `/` searches, the arrow keys move, and `1` to `8` switch screens.
+- **Keyboard first.** `/` or `Ctrl+F` searches, the arrow keys move through any list, the number keys jump to a
+  screen and `Ctrl+Tab` steps through them. Bazus opens where you left it.
 - **Plain words.** Every process, log entry and change is explained in a sentence, and every button says exactly what it does.
 - **Type.** Readex Pro sets everything; Reem Kufi sets only the logo. Both are bundled, so nothing is fetched from the internet.
 
@@ -128,7 +129,8 @@ office page and in the demo. Every `unsafe` block lives in one folder and says w
 
 **Install a release.** Download `Bazus_…_x64-setup.exe` from [Releases](https://github.com/rayyan-umair/bazus/releases)
 and run it. It installs for your Windows account only. The installer is not code-signed yet, so Windows SmartScreen
-will warn: choose **More info → Run anyway**. The first start opens the setup window. Check the download against
+will warn: choose **More info → Run anyway**. The first start opens the setup window. Uninstalling keeps your
+history; delete `%LOCALAPPDATA%\Bazus` to remove it too. Check the download against
 `fingerprints.txt` on the same page:
 
 ```
@@ -195,10 +197,10 @@ The code is complete. Its proof on real PCs is not, and that difference matters 
 |---|---|
 | Engine, storage, case files, office server, setup | Covered by automated tests |
 | Fault lab | 25 of 25 faults and 11 of 11 decoys, **as replays written together with the rules** |
-| Windows recorder | Compiles for Windows; process, service, registry and install-date code has run under Wine |
-| Event logs, disk counter, drive and battery health | Need real Windows. **Not verified yet** |
-| Fault scripts on real Windows | **No published run yet.** Results will go in [live-results.md](lab/live-results.md) |
-| Processor use of the recorder | Goal: 1% or less on average. **Not measured yet** |
+| Windows recorder | Runs on real Windows: processes, processor, memory, event logs, services, scheduled tasks and installed apps took part in the live run |
+| Per-disk reading, drive and battery health | Need real hardware. **Not verified yet** |
+| Fault scripts on real Windows | First run on GitHub's Windows machines: **7 of 9 right, 2 missed, none blamed wrongly**. Both misses are fixed; see [live-results.md](lab/live-results.md) |
+| Processor use of the recorder | Goal: 1% or less on average. **Not measured on a real PC yet**; judging two weeks of history takes about 0.2 seconds |
 
 ---
 

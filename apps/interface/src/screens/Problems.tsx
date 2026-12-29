@@ -108,7 +108,11 @@ export function Problems({ shown, showOnTimeline, reload }: Props) {
         idOf={(p) => p.id}
         chosen={finding?.id}
         choose={setChosen}
-        empty="No problem matches. Clear the search, or show all."
+        empty={
+          problems.length === 0
+            ? "Nothing has gone wrong yet. Bazus keeps recording, and a problem appears here with its cause as soon as there is one."
+            : "No problem matches. Clear the search, or show all."
+        }
       />
       {/* The key starts the detail afresh, so an answer about one problem
         never stays on the screen under another. */}

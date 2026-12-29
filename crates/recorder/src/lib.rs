@@ -85,6 +85,15 @@ impl Every {
     }
 }
 
+/// How long the loop can sleep before the next job is due. Never longer
+/// than half a second, so that quitting is never kept waiting.
+fn nap(jobs: &[&Every]) -> Duration {
+    let soonest = jobs.iter().map(|job| job.due).min().unwrap_or_else(Instant::now);
+    soonest
+        .saturating_duration_since(Instant::now())
+        .clamp(Duration::from_millis(20), Duration::from_millis(500))
+}
+
 pub struct Recorder<S: Senses> {
     senses: S,
     store: Store,
@@ -133,7 +142,7 @@ impl<S: Senses> Recorder<S> {
             if tidy.ready() {
                 self.attempt("housekeeping", |me| Ok(me.store.tidy(now(), me.limits)?));
             }
-            std::thread::sleep(Duration::from_millis(250));
+            std::thread::sleep(nap(&[&load, &logs, &changes, &space, &health, &tidy]));
         }
     }
 

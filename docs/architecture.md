@@ -60,6 +60,13 @@ Two seconds of detail all day is a lot of data about nothing. Ten seconds of det
 last three minutes live in memory, and reach the disk only when trouble starts.
 See [`flight.rs`](../crates/recorder/src/flight.rs).
 
+### Thinking costs a fraction of a second
+
+Every five minutes, and whenever the window refreshes, Bazus reads two weeks of history and judges it again.
+Two weeks is about 27,000 samples, one day in full detail and the rest one a minute. On a test machine,
+reading them takes about 0.15 seconds and judging them about 0.03, so the background check costs well under a
+tenth of a percent of one processor. Between jobs the recorder sleeps until the next one is due.
+
 ### A change has two times
 
 Bazus looks for changes every two minutes. If it was off all night, a driver that is different in the morning

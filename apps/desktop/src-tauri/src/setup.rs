@@ -323,7 +323,13 @@ fn join_with(app: &AppHandle, state: &State, join: &Join) -> Result<()> {
 /// Returns the server's address, or nothing if the person cancelled.
 #[tauri::command(async)]
 pub fn join_office(app: AppHandle, state: Managed<State>) -> Reply<Option<String>> {
-    let Some(path) = app.dialog().file().add_filter(JOIN.0, JOIN.1).blocking_pick_file() else {
+    let Some(path) = app
+        .dialog()
+        .file()
+        .add_filter(JOIN.0, JOIN.1)
+        .add_filter(crate::commands::ANY.0, crate::commands::ANY.1)
+        .blocking_pick_file()
+    else {
         return Ok(None);
     };
     let path = path.into_path().map_err(sentence)?;

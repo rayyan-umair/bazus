@@ -70,20 +70,23 @@ pub struct Sessions(Mutex<HashMap<String, (String, Instant)>>);
 impl Sessions {
     pub fn start(&self, person: &str) -> Result<String> {
         let token = new_token()?;
+        let key = fingerprint(&token);
         let mut sessions = self.0.lock().unwrap_or_else(|e| e.into_inner());
         sessions.retain(|_, (_, since)| since.elapsed() < SESSION);
-        sessions.insert(fingerprint(&token), (person.to_string(), Instant::now()));
+        sessions.insert(key, (person.to_string(), Instant::now()));
         Ok(token)
     }
 
     pub fn person(&self, token: &str) -> Option<String> {
+        let key = fingerprint(token);
         let sessions = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        let (person, since) = sessions.get(&fingerprint(token))?;
+        let (person, since) = sessions.get(&key)?;
         (since.elapsed() < SESSION).then(|| person.clone())
     }
 
     pub fn end(&self, token: &str) {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).remove(&fingerprint(token));
+        let key = fingerprint(token);
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).remove(&key);
     }
 }
 

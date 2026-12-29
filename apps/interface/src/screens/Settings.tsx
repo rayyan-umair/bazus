@@ -71,7 +71,7 @@ export function Settings({ reload, openSetup }: { reload: () => void; openSetup:
           </span>
         </label>
       </section>
-      {source.setup && <OfficeSettings setup={source.setup} />}
+      <OwnCost />
       <section className="glass">
         <h2>Somebody else's case</h2>
         <p>Open a case file to see every screen as it was on that PC. Your own history stays untouched.</p>
@@ -96,8 +96,8 @@ export function Settings({ reload, openSetup }: { reload: () => void; openSetup:
           )}
         </div>
       </section>
-      <OwnCost />
       <Dismissed reload={reload} />
+      {source.setup && <OfficeSettings setup={source.setup} />}
       {source.setup && <AskSettings setup={source.setup} />}
     </div>
   );
@@ -146,17 +146,19 @@ function Dismissed({ reload }: { reload: () => void }) {
   return (
     <section className="glass">
       <h2>Dismissed problems</h2>
-      <dl className="facts">
+      <ul className="rows">
         {list.data.map((d) => (
-          <div key={d.finding}>
-            <dt>{REASON[d.reason]}</dt>
-            <dd>{d.headline}</dd>
+          <li key={d.finding}>
+            <span className="grow">
+              <strong>{d.headline}</strong>
+              <span className="quiet">{REASON[d.reason]}</span>
+            </span>
             <button type="button" className="button small" onClick={() => bringBack(d.finding)}>
               Bring back<span className="unseen"> {d.headline}</span>
             </button>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
     </section>
   );
 }
