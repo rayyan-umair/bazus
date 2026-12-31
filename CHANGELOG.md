@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0, 29 December 2026
+## 1.0.0, 30 December 2026
 
 The first version, with everything in it:
 
@@ -17,7 +17,7 @@ The first version, with everything in it:
 - Optional questions to a language model, with evidence required
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
-- A case study of the project in `docs/case-study.md`
+- A case study of the project in `docs/case-study.md`, and as a PDF in `docs/case-study.pdf`
 - First live run on GitHub's Windows machines recorded in `lab/live-results.md`: 7 of 9 right, 2 missed and
   fixed, none blamed wrongly
 - The checks run on a pinned Rust version (1.97.0), so a new compiler cannot break a release by itself
@@ -46,3 +46,12 @@ The first version, with everything in it:
 - Prettier keeps the interface code formatted, and the checks fail when it is not
 - `bazus doctor`, which shows what Bazus can and cannot see on a PC
 - The first look remembers apps installed in the week before Bazus was, from the dates Windows keeps
+- Setup can be left at any step with Cancel or `Esc` when that is safe: on a second run, and always in the
+  demo, where a visitor who opened it had no way back. The first run on a PC still ends with Apply
+- The flight recorder works out each process measure once per sample and keys growth by process id, instead
+  of copying names thousands of times every two seconds
+- Checks: the recorder's Windows-only code is now linted on Windows too, and a release refuses a tag that does
+  not match the version in every manifest
+- Dependabot opens pull requests for security fixes only; version updates are made by hand and tested together
+- The banner check also works in a copy without git, such as an unzipped download
+- Linux libraries under the desktop app (zbus, zvariant) updated for three advisories from late December

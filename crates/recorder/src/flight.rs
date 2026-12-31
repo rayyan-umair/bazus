@@ -40,7 +40,8 @@ pub struct Flight {
     /// keeps growing is kept from its first megabytes on, long before it is
     /// big enough to be among the largest. A leak is only provable with its
     /// beginning.
-    first_memory: HashMap<(u32, String), f32>,
+    /// By process id, with the name, because Windows reuses ids.
+    first_memory: HashMap<u32, (String, f32)>,
 }
 
 impl Flight {
@@ -83,12 +84,11 @@ impl Flight {
 
 impl Flight {
     fn remember_sizes(&mut self, sample: &Sample) {
-        let running: BTreeSet<(u32, &str)> =
-            sample.processes.iter().map(|p| (p.pid, p.name.as_str())).collect();
+        let running: HashMap<u32, &str> = sample.processes.iter().map(|p| (p.pid, p.name.as_str())).collect();
         // Forget processes that ended, so a reused process id starts over.
-        self.first_memory.retain(|(pid, name), _| running.contains(&(*pid, name.as_str())));
+        self.first_memory.retain(|pid, (name, _)| running.get(pid) == Some(&name.as_str()));
         for p in &sample.processes {
-            self.first_memory.entry((p.pid, p.name.clone())).or_insert(p.memory_mb);
+            self.first_memory.entry(p.pid).or_insert_with(|| (p.name.clone(), p.memory_mb));
         }
     }
 }
@@ -97,16 +97,20 @@ impl Flight {
 ///
 /// Sorting by processor time alone would drop the app that quietly holds nine
 /// gigabytes, which is exactly the one the engine needs to see.
-fn trimmed(sample: &Sample, each: usize, first_memory: &HashMap<(u32, String), f32>) -> Sample {
-    let grown =
-        |p: &ProcessLoad| first_memory.get(&(p.pid, p.name.clone())).map_or(0.0, |first| p.memory_mb - first);
+fn trimmed(sample: &Sample, each: usize, first_memory: &HashMap<u32, (String, f32)>) -> Sample {
+    let grown = |p: &ProcessLoad| match first_memory.get(&p.pid) {
+        Some((name, first)) if *name == p.name => p.memory_mb - first,
+        _ => 0.0,
+    };
     let measures: [&dyn Fn(&ProcessLoad) -> f32; 5] =
         [&|p| p.cpu, &|p| p.memory_mb, &grown, &|p| p.io_mb_s, &|p| p.handles as f32];
     let mut chosen = BTreeSet::new();
     for measure in measures {
-        let mut order: Vec<usize> = (0..sample.processes.len()).collect();
-        order.sort_by(|a, b| measure(&sample.processes[*b]).total_cmp(&measure(&sample.processes[*a])));
-        chosen.extend(order.into_iter().filter(|n| measure(&sample.processes[*n]) > 0.0).take(each));
+        // Each value once, not once per comparison.
+        let values: Vec<f32> = sample.processes.iter().map(measure).collect();
+        let mut order: Vec<usize> = (0..values.len()).filter(|n| values[*n] > 0.0).collect();
+        order.sort_by(|a, b| values[*b].total_cmp(&values[*a]));
+        chosen.extend(order.into_iter().take(each));
     }
     Sample { processes: chosen.into_iter().map(|n| sample.processes[n].clone()).collect(), ..*sample }
 }

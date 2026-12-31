@@ -21,6 +21,21 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v5
+      # The installer is named after the version inside the app, so a tag that disagrees with it would publish
+      # Bazus_1.0.0 under some other name. v1.0.0 and v1.0.0-rc.1 both fit version 1.0.0.
+      - name: The tag matches the version everywhere
+        run: |
+          $versions = @(
+            (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+            (Get-Content apps/desktop/package.json -Raw | ConvertFrom-Json).version
+            (Get-Content apps/interface/package.json -Raw | ConvertFrom-Json).version
+            (Select-String -Path Cargo.toml, apps/desktop/src-tauri/Cargo.toml -Pattern '^version = "(.+)"').Matches |
+              ForEach-Object { $_.Groups[1].Value }
+          ) | Sort-Object -Unique
+          if ($versions.Count -ne 1) { throw "The versions disagree: $($versions -join ', ')" }
+          if ($env:GITHUB_REF_NAME -notmatch "^v$([regex]::Escape($versions))(-.+)?$") {
+            throw "Tag $env:GITHUB_REF_NAME does not fit version $versions"
+          }
       - uses: actions/setup-node@v7
         with:
           node-version: 22

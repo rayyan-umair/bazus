@@ -94,6 +94,19 @@ export function Setup({ setup, close }: { setup: SetupApi; close: () => void }) 
   const next = () => setStep(steps[Math.min(at + 1, steps.length - 1)]!);
   const back = () => setStep(steps[Math.max(at - 1, 0)]!);
 
+  // Leaving halfway is safe on a second run, when everything is already set, and always in the demo. The first run
+  // on a PC has to end with Apply, or Bazus would start with no settings at all.
+  const canLeave = Boolean(status?.done) || setup.pretend;
+  const busy = progress?.some((p) => p.state === "working") ?? false;
+  useEffect(() => {
+    if (!canLeave || busy) return;
+    const leave = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) close();
+    };
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, [canLeave, busy, close]);
+
   if (problem) {
     return (
       <Frame steps={steps} at={at} pretend={setup.pretend}>
@@ -539,8 +552,8 @@ export function Setup({ setup, close }: { setup: SetupApi; close: () => void }) 
         <span className="grow">
           {gaps.length > 0 && <span className="hint">Still needed: {gaps.join(", ")}.</span>}
         </span>
-        {step === "welcome" && status.done && (
-          <button type="button" className="button" onClick={close}>
+        {canLeave && step !== "done" && (
+          <button type="button" className="button" onClick={close} disabled={working} aria-keyshortcuts="Escape">
             Cancel
           </button>
         )}

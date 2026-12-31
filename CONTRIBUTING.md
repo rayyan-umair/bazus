@@ -13,7 +13,9 @@ Please do not attach a case file to a public issue: names are replaced, but no f
 1. For anything larger than a fix, open an issue first, so nobody works for nothing.
 2. A new rule needs a fault and a decoy. [docs/adding-a-rule.md](docs/adding-a-rule.md) walks through it.
 3. Run `cargo fmt --all`, `cargo clippy --workspace --all-targets`, `cargo test --workspace`, and in
-   `apps/interface`, `npm run format`, `npm run check` and `npm test`.
+   `apps/interface`, `npm run format`, `npm run check` and `npm test`. Then `node tools/check-banners.mjs`,
+   and `cargo run --bin bazus -- lab score --write lab/replay-results.md` if you touched a rule: the score
+   is committed, and the checks fail when it is out of date.
 
 ## How the code reads
 

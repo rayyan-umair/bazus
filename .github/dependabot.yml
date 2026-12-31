@@ -1,14 +1,26 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  bazus · dependabot
+#  Security fixes only. Routine version bumps arrive as pull requests that
+#  each rewrite a lockfile, and two of them merged together break the build;
+#  updates are made by hand, all at once, and tested together.
+#
+#  Rayyan
+# ═══════════════════════════════════════════════════════════════════════
+
 version: 2
 updates:
   - package-ecosystem: cargo
     directories: ["/", "/apps/desktop/src-tauri"]
     schedule: { interval: monthly }
+    open-pull-requests-limit: 0
     groups: { rust: { patterns: ["*"] } }
   - package-ecosystem: npm
     directories: ["/apps/interface", "/apps/desktop"]
     schedule: { interval: monthly }
+    open-pull-requests-limit: 0
     groups: { node: { patterns: ["*"] } }
   - package-ecosystem: github-actions
     directory: "/"
     schedule: { interval: monthly }
+    open-pull-requests-limit: 0
     groups: { actions: { patterns: ["*"] } }
