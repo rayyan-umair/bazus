@@ -3,6 +3,8 @@
 *.png binary
 *.gif binary
 *.ico binary
+*.pdf binary
+*.bazuscase binary
 Cargo.lock linguist-generated
 package-lock.json linguist-generated
 apps/interface/src/api/demo-data.json linguist-generated

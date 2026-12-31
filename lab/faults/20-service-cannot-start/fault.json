@@ -12,7 +12,8 @@
   "live": {
     "rule": "service-wont-start",
     "culprit": "Bazus Lab Broken Service",
-    "confidence": "likely"
+    "confidence": "likely",
+    "on_a_new_pc": "possible"
   },
   "story": [
     {"at": "6d 10:00", "change": {"kind": "service", "subject": "Scanner Service", "before": "C:\\Scanner\\scan.exe", "after": "C:\\Tools\\scan.exe"}},

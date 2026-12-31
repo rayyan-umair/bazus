@@ -66,51 +66,45 @@ impl<'a> Window<'a> {
         piles
     }
 
-    /// Stretches of at least `minimum` in which samples satisfy `test`.
+    /// Stretches of at least `minimum` in which `test` holds most of the time:
+    /// for three samples in four, beginning and ending with one that passes.
     ///
-    /// A gap in the recording ends a run. Without that, a PC that was busy
-    /// before lunch, asleep, and busy after lunch would look busy all through.
+    /// Not for every sample. A real disk under full load works in bursts, and
+    /// the first live runs missed one that stalled for half a minute at a time
+    /// because it caught its breath in between.
     ///
-    /// A short dip does not. A real disk under full load falls below any line
-    /// for a second now and then, between two files, and the person waiting
-    /// does not notice. But dips may only be the exception: a run in which
-    /// fewer than three samples in four pass is not a run.
+    /// Half a minute of rest ends a stretch, and so does a gap in the
+    /// recording. Without that, a PC that was busy before lunch, asleep, and
+    /// busy after lunch would look busy all through.
     pub fn runs(&self, minimum: Moment, test: impl Fn(&Sample) -> bool) -> Vec<Vec<&'a Sample>> {
         // Older history is thinned to one sample a minute, so two and a half
         // minutes is one missed sample, not a nap.
         const LONGEST_GAP: Moment = 5 * MINUTE / 2;
-        const LONGEST_DIP: Moment = 10 * SECOND;
-        let mut runs = Vec::new();
-        let mut current: Vec<&Sample> = Vec::new();
-        // Samples since the last one that passed. They join the run only if
-        // it goes on, so a run always begins and ends with a sample that did.
-        let mut dip: Vec<&Sample> = Vec::new();
+        const LONGEST_REST: Moment = 30 * SECOND;
+        let mut stretches: Vec<Vec<(&Sample, bool)>> = vec![Vec::new()];
+        let mut resting_since: Option<Moment> = None;
         let mut last: Option<Moment> = None;
         for sample in self.samples.iter().copied() {
             let missing = last.is_some_and(|last| sample.at - last > LONGEST_GAP);
-            let passes = test(sample);
-            let too_long = dip.first().is_some_and(|first| sample.at - first.at > LONGEST_DIP);
-            if missing || too_long {
-                runs.push(std::mem::take(&mut current));
-                dip.clear();
+            let rested = resting_since.is_some_and(|since| sample.at - since > LONGEST_REST);
+            if missing || rested {
+                stretches.push(Vec::new());
             }
-            if passes {
-                current.append(&mut dip);
-                current.push(sample);
-            } else if !current.is_empty() {
-                dip.push(sample);
+            let passes = test(sample);
+            resting_since = if passes { None } else { resting_since.or(Some(sample.at)) };
+            if let Some(stretch) = stretches.last_mut() {
+                stretch.push((sample, passes));
             }
             last = Some(sample.at);
         }
-        runs.push(current);
-        runs.retain(|run| match (run.first(), run.last()) {
-            (Some(first), Some(last)) => {
-                let passed = run.iter().filter(|s| test(s)).count();
-                last.at - first.at >= minimum && passed * 4 >= run.len() * 3
-            }
-            _ => false,
-        });
-        runs
+        stretches
+            .iter()
+            .map(|stretch| mostly(stretch).iter().map(|(sample, _)| *sample).collect::<Vec<_>>())
+            .filter(|run| match (run.first(), run.last()) {
+                (Some(first), Some(last)) => last.at - first.at >= minimum,
+                _ => false,
+            })
+            .collect()
     }
 
     /// Every process as its own history, split by PID so that closing and
@@ -124,6 +118,42 @@ impl<'a> Window<'a> {
         }
         histories
     }
+}
+
+/// The longest part in which at least three in four pass, from a pass to a
+/// pass. Quiet samples around the trouble are left out instead of diluting it.
+fn mostly<T>(stretch: &[(T, bool)]) -> &[(T, bool)] {
+    // A pass earns one point and a miss costs three, so a part qualifies when
+    // its points do not sum below zero. `total[n]` is the sum before item `n`.
+    let mut total = vec![0i64];
+    for (_, passes) in stretch {
+        total.push(total[total.len() - 1] + if *passes { 1 } else { -3 });
+    }
+    // Only a start with a lower total than every start before it can win.
+    let mut starts: Vec<usize> = Vec::new();
+    for (n, (_, passes)) in stretch.iter().enumerate() {
+        if *passes && starts.last().is_none_or(|&s| total[n] < total[s]) {
+            starts.push(n);
+        }
+    }
+    // Ends are tried from the right. Once a start has found its end, any end
+    // further left would only make it shorter.
+    let mut best = 0..0;
+    for end in (1..=stretch.len()).rev().filter(|&end| stretch[end - 1].1) {
+        while let Some(&start) = starts.last() {
+            if start >= end {
+                starts.pop();
+            } else if total[end] >= total[start] {
+                if end - start > best.len() {
+                    best = start..end;
+                }
+                starts.pop();
+            } else {
+                break;
+            }
+        }
+    }
+    &stretch[best]
 }
 
 #[cfg(test)]
@@ -144,14 +174,44 @@ mod tests {
     }
 
     #[test]
-    fn a_short_dip_does_not_end_a_run_but_a_pause_does() {
+    fn mostly_busy_is_busy_and_half_busy_is_not() {
         let run = |disk: fn(i64) -> f32| {
-            let records: Vec<Record> = (0..120).map(|n| busy(n * 2 * SECOND, disk(n))).collect();
+            let records: Vec<Record> = (0..150).map(|n| busy(n * 2 * SECOND, disk(n))).collect();
             Window::new(&records).runs(2 * MINUTE, |s| s.disk >= 90.0).len()
         };
         assert_eq!(run(|n| if n % 15 == 7 { 40.0 } else { 100.0 }), 1, "one dip every half minute");
-        assert_eq!(run(|n| if n % 40 < 10 { 5.0 } else { 100.0 }), 0, "twenty seconds of rest");
+        assert_eq!(run(|n| if n % 30 < 6 { 40.0 } else { 100.0 }), 1, "twelve seconds in every minute");
         assert_eq!(run(|n| if n % 2 == 0 { 5.0 } else { 100.0 }), 0, "busy only half the time");
+        assert_eq!(run(|n| if n % 60 < 20 { 5.0 } else { 100.0 }), 0, "eighty seconds, then a rest");
+    }
+
+    #[test]
+    fn scattered_blips_before_the_trouble_do_not_hide_it() {
+        // A blip every twenty seconds for four minutes, then the real thing.
+        let disk = |n: i64| if n >= 120 || n % 10 == 0 { 100.0 } else { 5.0 };
+        let records: Vec<Record> = (0..200).map(|n| busy(n * 2 * SECOND, disk(n))).collect();
+        let runs = Window::new(&records).runs(2 * MINUTE, |s| s.disk >= 90.0);
+        assert_eq!(runs.len(), 1);
+        assert!(runs[0].len() >= 80, "{}", runs[0].len());
+    }
+
+    #[test]
+    fn the_longest_part_is_really_the_longest() {
+        // Every pattern of twelve, against the slow and obvious way.
+        for pattern in 0u32..1 << 12 {
+            let items: Vec<((), bool)> = (0..12).map(|n| ((), pattern >> n & 1 == 1)).collect();
+            let good = |from: usize, to: usize| {
+                let passed = items[from..to].iter().filter(|(_, p)| *p).count();
+                items[from].1 && items[to - 1].1 && passed * 4 >= (to - from) * 3
+            };
+            let longest = (0..12)
+                .flat_map(|from| (from + 1..=12).map(move |to| (from, to)))
+                .filter(|&(from, to)| good(from, to))
+                .map(|(from, to)| to - from)
+                .max()
+                .unwrap_or(0);
+            assert_eq!(mostly(&items).len(), longest, "{pattern:012b}");
+        }
     }
 
     #[test]

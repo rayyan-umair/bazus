@@ -12,7 +12,8 @@
   "live": {
     "rule": "service-crash-after-change",
     "culprit": "Bazus Lab Widget",
-    "confidence": "likely"
+    "confidence": "likely",
+    "on_a_new_pc": "possible"
   },
   "story": [
     {"at": "3d 09:10", "change": {"kind": "app", "subject": "Ledger", "before": "11.2", "after": "11.3"}},

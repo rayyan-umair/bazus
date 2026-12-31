@@ -8,6 +8,8 @@ apps/desktop/src-tauri/gen/
 office-data/
 *.bazusjoin
 *.bazuscase
+# Except these: made on GitHub's throwaway machines, about nobody.
+!lab/recordings/*.bazuscase
 *.db
 *.db-shm
 *.db-wal

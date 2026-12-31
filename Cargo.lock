@@ -267,6 +267,8 @@ name = "bazus-casefile"
 version = "1.0.0"
 dependencies = [
  "anyhow",
+ "bazus-engine",
+ "bazus-lab",
  "bazus-model",
  "regex",
  "serde",

@@ -12,7 +12,8 @@
   "live": {
     "rule": "app-crash-after-update",
     "culprit": "Bazus Lab Crasher",
-    "confidence": "likely"
+    "confidence": "likely",
+    "on_a_new_pc": "possible"
   },
   "story": [
     {"at": "7d 02:15", "change": {"kind": "app", "subject": "Ledger", "before": "11.3", "after": "12.0"}},

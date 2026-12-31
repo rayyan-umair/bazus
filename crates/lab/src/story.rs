@@ -65,6 +65,11 @@ pub struct Expected {
     #[serde(default)]
     pub culprit: Option<String>,
     pub confidence: Confidence,
+    /// The right answer on a PC with less than a day of history, where Bazus
+    /// must not say "likely" about a change. Only used when a fault is caused
+    /// for real; replays always have the history they need.
+    #[serde(default)]
+    pub on_a_new_pc: Option<Confidence>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -34,19 +34,20 @@ fn check(window: &Window) -> Vec<Finding> {
     } else {
         format!("The disk was {average:.0}% busy on average")
     };
+    let how_busy = if average >= 98.0 { "fully busy" } else { "busy most of the time" };
     let draft = Draft::new(&RULE, "Disk", "Your PC slowed down")
         .note(start, Role::Effect, HISTORY, level)
         .note(end, Role::Context, HISTORY, format!("The disk recovered after {}", gap(end - start)));
 
     let Some((top, top_share)) = busy.first() else {
         return vec![draft
-            .why("The disk was fully busy, but no single process accounts for it.")
+            .why(format!("The disk was {how_busy}, but no single process accounts for it."))
             .next("If it happens often, check the health of the disk.")
             .finish()];
     };
     let names: Vec<&str> = busy.iter().map(|(name, _)| plain(name)).collect();
     let cause = match names.as_slice() {
-        [one] => format!("{one} kept the disk fully busy"),
+        [one] => format!("{one} kept the disk busy"),
         [first, second] => format!("{first} and {second} used the disk at the same time"),
         more => format!("{} used the disk at the same time", more.join(", ")),
     };
@@ -65,7 +66,7 @@ fn check(window: &Window) -> Vec<Finding> {
     }
     vec![draft
         .why(format!(
-            "The disk was fully busy for {}. {} did {:.0}% of the work, and everything else had to wait its turn.",
+            "The disk was {how_busy} for {}. {} did {:.0}% of the work, and everything else had to wait its turn.",
             gap(end - start),
             plain(top),
             top_share * 100.0

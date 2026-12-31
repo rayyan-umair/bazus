@@ -21,7 +21,7 @@ use std::{fs, path::Path};
 
 use anyhow::{Context, Result};
 
-pub use judge::{judge, Mark, Score};
+pub use judge::{expected_here, judge, Mark, Score};
 pub use story::{Case, Expected, Method};
 
 /// Reads every `fault.json` below a folder, in order.

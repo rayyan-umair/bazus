@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 use bazus_engine::investigate;
-use bazus_lab::{judge, load, Case, Mark, Method, Score};
+use bazus_lab::{expected_here, judge, load, Case, Mark, Method, Score};
 use bazus_model::HOUR;
 use clap::Subcommand;
 
@@ -94,15 +94,20 @@ fn check(number: u8, faults: &Path, hours: u32) -> Result<()> {
         fault.live.as_ref().with_context(|| format!("fault {number} cannot be caused for real"))?;
 
     let started = bazus_recorder::now() - i64::from(hours) * HOUR;
-    let findings = investigate(&super::recent(14)?);
+    let records = super::recent(14)?;
+    let history_from = records.first().map_or(started, |r| r.at());
+    let findings = investigate(&records);
     // The test machine has a life of its own. Only judge what happened since
     // the script was started, or yesterday's test would spoil today's.
     let fresh: Vec<_> = findings.into_iter().filter(|f| f.last_at >= started).collect();
-    let mark = judge(Some(expected), &fresh);
+    let here = expected_here(expected, &fresh, history_from);
+    let mark = judge(Some(&here), &fresh);
     println!("Fault {number:02}, {}: {}", fault.title, mark.word());
     if mark != Mark::Right {
         println!("{mark:?}\n\nWhat Bazus said:\n");
         super::say::findings(&fresh);
+    } else if here.confidence != expected.confidence {
+        println!("Bazus had less than a day of history here, so \"possible\" is the right answer.");
     }
     Ok(())
 }

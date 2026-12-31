@@ -12,7 +12,8 @@
   "live": {
     "rule": "names-not-found",
     "culprit": "DNS servers",
-    "confidence": "likely"
+    "confidence": "likely",
+    "on_a_new_pc": "possible"
   },
   "story": [
     {"at": "6d 11:00", "change": {"kind": "setting", "subject": "DNS servers", "before": "automatic", "after": "192.0.2.1"}},

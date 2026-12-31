@@ -18,8 +18,7 @@ The first version, with everything in it:
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
 - A case study of the project in `docs/case-study.md`, and as a PDF in `docs/case-study.pdf`
-- Live runs on GitHub's Windows machines recorded in `lab/live-results.md`: 7 of 9 right in the first, none
-  blamed wrongly; the second missed the same two faults, 09 and 11
+- Live runs on GitHub's Windows machines recorded in `lab/live-results.md`, misses included
 - The checks run on a pinned Rust version (1.97.0), so a new compiler cannot break a release by itself
 - The recorder sleeps until its next job instead of waking four times a second; one unused dependency is gone
 - Navigation: `Ctrl+F` searches, `Ctrl+Tab` steps through the screens, a screen opens with its list ready for
@@ -55,8 +54,10 @@ The first version, with everything in it:
 - Dependabot opens pull requests for security fixes only; version updates are made by hand and tested together
 - The banner check also works in a copy without git, such as an unzipped download
 - Linux libraries under the desktop app (zbus, zvariant) updated for three advisories from late December
-- A busy stretch of disk, processor or memory survives dips of up to ten seconds, as long as three samples in
-  four are over the line. One two-second dip used to hide a whole slowdown. A disk counts as busy from 90%
+- A disk, processor or memory counts as busy when it is over the line three quarters of the time, and a disk
+  from 90%. Every reading used to have to be, so a disk that stalled again and again was missed (fault 09)
 - Memory leaks are judged by everything an app has asked for, not only by what Windows keeps in RAM
 - Two end-to-end tests run untidy versions of faults 09 and 11 through recorder, storage and engine
 - Live runs keep the full recording of every fault, print the marks in the log and warn about each miss
+- The recording of a missed live fault is kept in `lab/recordings` and judged with every change
+- The live lab expects *possible* about a change on a PC with less than a day of history, as the rules intend

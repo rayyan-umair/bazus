@@ -5,36 +5,42 @@
 What happened when the faults were caused for real, on a test machine. Filled in by hand after each run,
 including the embarrassing ones.
 
-Both runs so far were on GitHub's fresh Windows machines (`windows-latest`), each minutes old, through the
+Every run so far was on GitHub's fresh Windows machines (`windows-latest`), each minutes old, through the
 [live workflow](../.github/workflows/live.yml).
 
 **First run, 2026-12-19:** seven right, two missed (09 and 11), nothing blamed wrongly. Two flaws were found and
 fixed: disk use was averaged over all disks, and small growing apps were recorded too late.
 
-**Second run, 2026-12-31:** 09 and 11 missed again, so those flaws were not the reason, or not all of it. Bazus
-said nothing at all in both. Changed since, and waiting for the third run:
+**Second run, 2026-12-31:** 09 and 11 missed again, so those flaws were not the reason. Changed for the third
+run: short dips no longer end a busy stretch, and leaks are judged by all the memory an app has asked for.
 
-- **09** needed two minutes without a single reading under 95%. One dip between two files started the count
-  again. Dips of up to ten seconds no longer do, and the line is now 90%.
-- **11** looked only at memory kept in RAM, which Windows can merge or set aside when nobody touches it. Bazus
-  now goes by everything the app has asked for. This one is the best explanation, not a proven one.
+**Third run, 2026-12-31:** five right, one missed (09), three with the wrong confidence, nothing blamed wrongly.
 
-Every run now keeps its recordings (`recording.bazuscase` in each fault's artifact), so the next miss can be
-replayed.
+- **11** was found. The leak had been hidden because Bazus only looked at memory kept in RAM.
+- **09** was missed for a reason nobody had guessed, and the recording showed it: the disk took writes in
+  bursts and then stalled at 100% for up to 36 seconds, again and again. Bazus wanted a disk that never rests.
+  A disk now counts as busy when it is busy three quarters of the time. That very recording is now a test, and
+  gives the right answer. A new live run has yet to confirm it.
+- **01, 03 and 20** named the right cause and said *possible*, because there was not enough history from before
+  the change. Bazus was right and the marking was wrong: *likely* needs a quiet day first, and these machines
+  were minutes old. The lab now expects *possible* there, and would mark *likely* as wrong.
+
+Every run keeps its recordings (`recording.bazuscase` in each fault's artifact). The ones that taught something
+are in [recordings](recordings/) and are judged again with every change.
 
 | | Fault | Windows version | Date | Mark |
 | --- | --- | --- | --- | --- |
-| 01 | A printer driver breaks printing | GitHub windows-latest | 2026-12-19 | right |
+| 01 | A printer driver breaks printing | GitHub windows-latest | 2026-12-31 | right cause, *possible* on a new PC |
 | 02 | A service crashes over and over | | | |
-| 03 | An app update makes the app crash | GitHub windows-latest | 2026-12-19 | right |
-| 09 | A backup and a scan share one disk | GitHub windows-latest | 2026-12-31 | missed twice, new fix waiting for a run |
+| 03 | An app update makes the app crash | GitHub windows-latest | 2026-12-31 | right cause, *possible* on a new PC |
+| 09 | A backup and a scan share one disk | GitHub windows-latest | 2026-12-31 | missed three times, fixed against the recording, waiting for a run |
 | 10 | One process takes the whole processor | GitHub windows-latest | 2026-12-31 | right |
-| 11 | An app leaks memory | GitHub windows-latest | 2026-12-31 | missed twice, new fix waiting for a run |
+| 11 | An app leaks memory | GitHub windows-latest | 2026-12-31 | right (missed twice before) |
 | 12 | The PC runs out of memory | | | |
-| 13 | A process never closes what it opens | GitHub windows-latest | 2026-12-19 | right |
+| 13 | A process never closes what it opens | GitHub windows-latest | 2026-12-31 | right |
 | 16 | A drive fills up | | | |
-| 17 | A disk starts to die | GitHub windows-latest | 2026-12-19 | right |
-| 20 | A setting stops a service from starting | GitHub windows-latest | 2026-12-19 | right |
+| 17 | A disk starts to die | GitHub windows-latest | 2026-12-31 | right |
+| 20 | A setting stops a service from starting | GitHub windows-latest | 2026-12-31 | right cause, *possible* on a new PC |
 | 21 | A scheduled job keeps failing | GitHub windows-latest | 2026-12-31 | right |
 | 24 | A wrong DNS server | | | |
 
