@@ -18,7 +18,8 @@ The first version, with everything in it:
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
 - A case study of the project in `docs/case-study.md`, and as a PDF in `docs/case-study.pdf`
-- Live runs on GitHub's Windows machines recorded in `lab/live-results.md`, misses included
+- Live runs on GitHub's Windows machines recorded in `lab/live-results.md`, misses included; the
+  fourth got 9 of 9 right
 - The checks run on a pinned Rust version (1.97.0), so a new compiler cannot break a release by itself
 - The recorder sleeps until its next job instead of waking four times a second; one unused dependency is gone
 - Navigation: `Ctrl+F` searches, `Ctrl+Tab` steps through the screens, a screen opens with its list ready for
@@ -61,3 +62,11 @@ The first version, with everything in it:
 - Live runs keep the full recording of every fault, print the marks in the log and warn about each miss
 - The recording of a missed live fault is kept in `lab/recordings` and judged with every change
 - The live lab expects *possible* about a change on a PC with less than a day of history, as the rules intend
+- Office: removing a person or changing their password ends their open sessions at once
+- Office: a name that is not allowed no longer leaves a half made office that cannot be created again
+- Privacy: findings no longer quote the names of Wi-Fi networks and websites, which could reach an office server
+  or an outside AI service
+- Privacy: an AI address like `http://127.0.0.1:80@example.com` is no longer mistaken for this PC
+- Case files hold two weeks, as much as the Problems screen is made from, instead of three days
+- The recorder keeps going when the clock is set back, and when Windows does not answer about drive health
+- The status bar says "Not recording" when nothing has been recorded for more than an hour

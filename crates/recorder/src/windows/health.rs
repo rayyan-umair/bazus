@@ -5,9 +5,15 @@
 //  Rayyan
 // ═══════════════════════════════════════════════════════════════════════
 
-use std::{os::windows::process::CommandExt, path::PathBuf, process::Command};
+use std::{
+    io::Read,
+    os::windows::process::CommandExt,
+    path::PathBuf,
+    process::{Command, Stdio},
+    time::{Duration, Instant},
+};
 
-use anyhow::{ensure, Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 use bazus_model::{Moment, Reading, ReadingKind};
 use serde::Deserialize;
 use windows_sys::Win32::{
@@ -76,12 +82,38 @@ pub fn drives_and_battery(at: Moment) -> Result<Vec<Reading>> {
     // folder is never started by accident.
     let root = std::env::var_os("SystemRoot").context("Windows does not say where it is")?;
     let shell = PathBuf::from(root).join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
-    let output = Command::new(shell)
-        .args(["-NoProfile", "-NonInteractive", "-Command", QUESTION])
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()?;
-    ensure!(output.status.success(), "PowerShell did not answer");
-    Ok(readings(serde_json::from_slice(&output.stdout)?, at))
+    let mut command = Command::new(shell);
+    command.args(["-NoProfile", "-NonInteractive", "-Command", QUESTION]).creation_flags(CREATE_NO_WINDOW);
+    Ok(readings(serde_json::from_slice(&answer_within(command, PATIENCE)?)?, at))
+}
+
+/// A disk that is about to die can keep Windows' storage service, and
+/// everybody who asks it something, waiting forever. The recorder has one
+/// thread, so it must not be among them, least of all on that day.
+const PATIENCE: Duration = Duration::from_secs(30);
+
+fn answer_within(mut command: Command, patience: Duration) -> Result<Vec<u8>> {
+    let mut child = command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn()?;
+    let mut output = child.stdout.take().context("no way to read the answer")?;
+    // Read on the side, or a long answer would fill the pipe and both would wait.
+    let reader = std::thread::spawn(move || {
+        let mut answer = Vec::new();
+        output.read_to_end(&mut answer).map(|_| answer)
+    });
+    let started = Instant::now();
+    let status = loop {
+        if let Some(status) = child.try_wait()? {
+            break status;
+        }
+        if started.elapsed() > patience {
+            let _ = child.kill();
+            let _ = child.wait();
+            bail!("Windows did not answer within {} seconds", patience.as_secs());
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    ensure!(status.success(), "PowerShell did not answer");
+    Ok(reader.join().map_err(|_| anyhow::anyhow!("the answer could not be read"))??)
 }
 
 fn readings(answer: Answer, at: Moment) -> Vec<Reading> {
@@ -114,6 +146,21 @@ mod tests {
         assert_eq!(found.len(), 2);
         assert_eq!((found[0].subject.as_str(), found[0].value), ("SSD 870", 1.0));
         assert_eq!(found[1].value, 52.0);
+    }
+
+    #[test]
+    fn an_answer_is_read_and_silence_is_given_up_on() {
+        let shell = |line: &str| {
+            let mut command = Command::new("cmd");
+            command.args(["/c", line]);
+            command
+        };
+        let answer = answer_within(shell("echo well"), Duration::from_secs(20)).unwrap();
+        assert_eq!(String::from_utf8_lossy(&answer).trim(), "well");
+        // `ping` to this PC, once a second, is the classic way to wait.
+        let started = Instant::now();
+        assert!(answer_within(shell("ping -n 30 127.0.0.1 >nul"), Duration::from_secs(1)).is_err());
+        assert!(started.elapsed() < Duration::from_secs(15));
     }
 
     #[test]

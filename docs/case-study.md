@@ -47,7 +47,7 @@ A free tool for one PC or a small office that:
 
 | Part | What it does |
 | --- | --- |
-| **Recorder** | Samples the PC every two seconds with one system call for all processes, keeps the last three minutes in memory, and writes them to disk only when trouble starts. Calm times are stored every ten seconds. History is capped at 256 MB and two weeks. |
+| **Recorder** | Samples the PC every two seconds with one system call for all processes, keeps the last three minutes in memory, and writes them to disk only when trouble starts. Calm times are stored every ten seconds. Performance is kept for two weeks, everything else for 90 days, in at most 256 MB. |
 | **Cause engine** | 25 rules, one file each. Every problem gets suspects (changes in the three days before), a check that they are actually related, and five questions before it may be called *likely*. |
 | **Desktop app** | Problems, Timeline, Processes, Events, Changes and Settings: Task Manager and Event Viewer in one, explained in plain words. Keyboard first, with a tray icon and notifications. |
 | **Case files** | One problem saved to one file with user names and network names hidden, so somebody else can look at it, or compare it with a PC that works. |
@@ -92,64 +92,67 @@ tested from what is not. In a tool whose whole point is evidence, the project ha
 
 ## How it was tested
 
-1. **Unit and integration tests:** 109 of them, from the engine to an office server that is created, served
+1. **Unit and integration tests:** 115 of them, from the engine to an office server that is created, served
    and joined over real HTTPS inside one test.
 2. **The fault lab:** each of the 25 faults and 11 decoys is replayed as a recorded story. Current score: 25 of
    25 faults found, 11 of 11 decoys left alone.
-3. **The live lab:** nine of the faults are *caused for real*, on fresh Windows machines on GitHub, with every
-   change. A driver breaks printing, a process leaks memory, a disk starts to die. Bazus has to find each one,
+3. **The live lab:** nine of the faults are *caused for real*, on fresh Windows machines on GitHub,
+   whenever the recorder, the engine or the lab changes. A driver breaks printing, a process leaks memory, a disk starts to die. Bazus has to find each one,
    with nobody helping.
-4. **Virtual machines:** the installer, the setup window and the office between two PCs. Four faults too risky
-   for GitHub (running out of memory, filling the disk, a wrong DNS server, a crash loop) have scripts to run
+4. **By hand:** the installer, the setup window and the office between two PCs, in virtual machines, and the
+   final version once more before release. Four faults too risky for GitHub (running out of memory, filling the disk, a wrong DNS server, a crash loop) have scripts to run
    there by hand; their results are not recorded yet.
 
 ## What the real runs taught
 
-The replays were perfect. The first run on real Windows was not: **7 of 9 right, 2 missed, and nothing blamed
-wrongly.** Bazus said nothing about a disk that two jobs were fighting over, and nothing about an app that was
-leaking memory.
+The replays were perfect. The first run on real Windows was not: **7 of 9 right, 2 missed.** Bazus said nothing
+about a disk that two jobs were fighting over, and nothing about an app that was leaking memory.
 
-**My first fixes were guesses.** Bazus averaged disk use across all disks, and it recorded small growing apps
-too late. Both were real flaws, so I fixed them and called the misses fixed. The second live run missed exactly
-the same two faults. The flaws had been real, but they were not the reason.
+**First, I guessed.** Bazus averaged disk use across all disks, and it recorded small growing apps too late.
+Both were real flaws, so I fixed them and called the misses fixed. The second run missed the same two faults.
 
-**The second time I looked for evidence first.** Untidy versions of both faults went through the real recorder,
-storage and engine, to see where they got lost:
+**Then I traced it.** Untidy versions of both faults went through the real recorder, storage and engine. The
+chain found the leak whenever the memory figure grew, so the figure itself was the suspect. Bazus read only what
+an app keeps in RAM, and Windows can set aside memory that nobody touches. It now reads everything an app has
+asked for, and the third run found the leak.
 
-- **One dip hid a slow disk.** The rule wanted every two-second reading above the line for two minutes. A real
-  disk dips between two files, and a single dip started the count again. The replays used a perfectly flat 99%,
-  so they never showed it. Short dips no longer end a busy stretch.
-- **The leak may have been out of sight.** The rest of the chain found the leak whenever the memory figure grew,
-  which leaves the figure itself. Bazus read only what an app keeps in RAM, and Windows can merge or set aside
-  memory that nobody touches. It now also reads everything an app has asked for and not given back.
+**Then I recorded it.** The disk was still missed, but by now every live run saved its full recording. It showed
+something nobody had guessed: the disk took writes in fast bursts, then stalled at 100% for up to 36 seconds,
+again and again. The rule wanted a disk that never rests. Now a disk counts as busy when it is busy three
+quarters of the time. The recording of the miss became a permanent test, and
+the fourth run found the fault live.
 
-Whether that settles it is for the third live run to say. Each live run now also saves its full recording, so
-the next miss can be replayed instead of guessed at.
+**And once, the test was wrong.** In the third run, three faults came back as *wrong confidence*. Bazus had
+named the right cause and said *possible*, because there was not enough history from before the change. On a
+machine that is minutes old, that is the right answer. The marking was changed, not the engine, and it would now
+mark *likely* as wrong there.
 
-The first run caught a wording bug too: a sentence said a service failed "0 seconds after" an app was installed,
-when Windows only knew the install's *day*. It now says "on or near the day it was installed".
+**The fourth run: 9 of 9 right.**
 
-The replays were written together with the rules, so they shared the rules' blind spots. Two lessons to carry
-into any detection work: **test against the real thing as early as possible, and do not call something fixed
-until the test that failed has passed.**
+The replays were written together with the rules, so they shared the rules' blind spots. Three lessons to carry
+into any detection work:
+
+1. **Test against the real thing as early as possible.**
+2. **Do not call something fixed until the test that failed has passed.**
+3. **Record the evidence of every failure.** One recording explained in a minute what two rounds of reasoning
+   had not.
 
 ## Results
 
 | | |
 | --- | --- |
 | Fault lab replays | 25 of 25 faults, 11 of 11 decoys |
-| First live run on real Windows | 7 of 9 right, 2 missed, nothing blamed wrongly |
-| Second live run | The same 2 missed again; the first fixes were not enough |
-| Third live run | Pending, with new fixes |
+| First live run on real Windows | 7 of 9 right, 2 missed |
+| Latest live run (the fourth) | **9 of 9 right** |
 | Rights needed | None beyond a normal user |
-| History kept | Two weeks, at most 256 MB |
+| History kept | Two weeks of performance, 90 days of the rest, at most 256 MB |
 | Judging two weeks of history | About 0.2 seconds |
 | Known vulnerabilities in dependencies | None at release |
 | Licence | MIT |
 
 ## What I would do next
 
-- Publish the third live run, which tests the new fixes for faults 09 and 11.
+- Run the four faults that need a virtual machine, and record their results.
 - Measure the recorder's processor use over a working day on real PCs. The goal is 1% or less.
 - Sign the installer, so Windows stops warning about it.
 - Read drive and battery health from real hardware, which no virtual machine can fake.

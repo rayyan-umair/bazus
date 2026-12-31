@@ -27,8 +27,13 @@ fn check(window: &Window) -> Vec<Finding> {
     let shares = shares_of(run, |p| p.cpu);
     let Some((name, share)) = shares.first() else { return Vec::new() };
 
+    let level = if run.iter().all(|s| s.cpu >= 85.0) {
+        "The processor went over 85% and stayed there"
+    } else {
+        "The processor was over 85% most of the time"
+    };
     let draft = Draft::new(&RULE, "Processor", "The processor was fully busy")
-        .note(start, Role::Effect, HISTORY, "The processor went over 85% and stayed there")
+        .note(start, Role::Effect, HISTORY, level)
         .note(end, Role::Context, HISTORY, format!("It calmed down after {}", gap(end - start)));
     vec![if *share >= 0.6 {
         let app = plain(name);

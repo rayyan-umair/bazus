@@ -196,7 +196,9 @@ fn save_case(app: AppHandle, state: Managed<State>, note: String) -> Reply<Optio
     let Some(path) = chosen else { return Ok(None) };
     let path = path.into_path().map_err(sentence)?;
     let store = state.store().map_err(sentence)?;
-    let records = store.records(now() - 3 * DAY, now()).map_err(sentence)?;
+    // As much as the Problems screen is made from, or a problem could be on
+    // the screen and missing from the file.
+    let records = store.records(now() - 14 * DAY, now()).map_err(sentence)?;
     let facts = store.facts().map_err(sentence)?;
     let contents = Contents { records: &records, facts: &facts, note: &note, now: now() };
     bazus_casefile::write(&path, &contents, &Secrets::of_this_pc()).map_err(sentence)?;

@@ -93,7 +93,12 @@ pub fn try_model(model: &dyn Model) -> Result<()> {
 /// fool a check that merely looks for the word.
 fn is_this_pc(address: &str) -> bool {
     let Some((_, rest)) = address.split_once("://") else { return false };
-    let place = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    let place = rest.split(['/', '\\', '?', '#']).next().unwrap_or_default();
+    // In "127.0.0.1:80@example.com" the PC is example.com. The rest is a name
+    // and a password, and nobody needs one of those for their own PC.
+    if place.contains('@') {
+        return false;
+    }
     let host = match place.strip_prefix('[') {
         Some(v6) => v6.split(']').next().unwrap_or_default(),
         None => place.rsplit_once(':').map_or(place, |(host, _)| host),
@@ -164,6 +169,8 @@ mod tests {
             "https://api.example.com/v1",
             "http://localhost.example.com",
             "http://127.0.0.1@evil.example",
+            "http://127.0.0.1:80@evil.example",
+            "http://[::1]:80@evil.example/v1",
             "localhost",
         ] {
             assert!(!is_this_pc(far), "{far}");

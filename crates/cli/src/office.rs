@@ -37,7 +37,7 @@ pub enum OfficeCommand {
         #[command(flatten)]
         place: Place,
     },
-    /// Stop somebody from signing in. Restart the server to end open sessions
+    /// Stop somebody from signing in, and end their open sessions
     RemovePerson {
         name: String,
         #[command(flatten)]
@@ -108,7 +108,7 @@ pub fn run(command: OfficeCommand) -> Result<()> {
         }
         OfficeCommand::RemovePerson { name, place } => {
             place.ledger()?.remove_person(&name)?;
-            println!("{name} can no longer sign in. Restart the server to end open sessions.");
+            println!("{name} can no longer sign in, and pages they left open stop working.");
         }
         OfficeCommand::AddPc { name, server, place } => {
             let join = join_for(&place.folder, &name, &server)?;

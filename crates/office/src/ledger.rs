@@ -170,7 +170,7 @@ impl Ledger {
 }
 
 /// Names end up on screens and in addresses, so they stay simple.
-fn check_name(name: &str) -> Result<()> {
+pub(crate) fn check_name(name: &str) -> Result<()> {
     let length = name.chars().count();
     ensure!(
         (1..=40).contains(&length) && name.trim() == name,

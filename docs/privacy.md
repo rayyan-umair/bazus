@@ -33,7 +33,7 @@ Nothing, unless you do one of these:
 
 | You | What leaves | To whom |
 | --- | --- | --- |
-| Save a case and send it | The last three days, and the list of drivers, apps, services, startup items and settings, with names replaced | Whoever you send it to |
+| Save a case and send it | The last two weeks, and the list of drivers, apps, services, startup items and settings, with names replaced | Whoever you send it to |
 | Join an office, in setup or with `bazus join` | Problems, changes and the list of drivers, apps, services, startup items and settings, with names replaced, every 5 minutes | The server in the join file, and only that one |
 | Set an AI service outside this PC, and ask | Your question and the one problem it is about, with names replaced | The address you entered |
 
@@ -42,7 +42,7 @@ There is no telemetry, no update check and no account.
 ## How names are replaced
 
 User names in paths, email addresses, links, network shares, IP and hardware addresses, account numbers,
-Wi-Fi names, looked-up addresses, and the name of you and your PC become `user-1`, `network-1` and so on. The
+Wi-Fi names, looked-up websites, and the name of you and your PC become `user-1`, `network-1` and so on. The
 same value gets the same stand-in, so the story still makes sense.
 See [`redact.rs`](../crates/casefile/src/redact.rs).
 

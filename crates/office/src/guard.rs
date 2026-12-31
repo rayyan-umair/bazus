@@ -65,23 +65,32 @@ const SESSION: Duration = Duration::from_secs(12 * 3_600);
 
 /// Kept in memory on purpose: restarting the server signs everybody out.
 #[derive(Default)]
-pub struct Sessions(Mutex<HashMap<String, (String, Instant)>>);
+pub struct Sessions(Mutex<HashMap<String, Session>>);
+
+#[derive(Clone)]
+pub struct Session {
+    pub person: String,
+    /// The stored password at sign-in. When it is no longer the same, the
+    /// person was removed or got a new password, and the session is over.
+    pub password: String,
+    since: Instant,
+}
 
 impl Sessions {
-    pub fn start(&self, person: &str) -> Result<String> {
+    pub fn start(&self, person: &str, password: &str) -> Result<String> {
         let token = new_token()?;
         let key = fingerprint(&token);
         let mut sessions = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        sessions.retain(|_, (_, since)| since.elapsed() < SESSION);
-        sessions.insert(key, (person.to_string(), Instant::now()));
+        sessions.retain(|_, session| session.since.elapsed() < SESSION);
+        let session = Session { person: person.into(), password: password.into(), since: Instant::now() };
+        sessions.insert(key, session);
         Ok(token)
     }
 
-    pub fn person(&self, token: &str) -> Option<String> {
+    pub fn find(&self, token: &str) -> Option<Session> {
         let key = fingerprint(token);
         let sessions = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        let (person, since) = sessions.get(&key)?;
-        (since.elapsed() < SESSION).then(|| person.clone())
+        sessions.get(&key).filter(|session| session.since.elapsed() < SESSION).cloned()
     }
 
     pub fn end(&self, token: &str) {
@@ -146,11 +155,11 @@ mod tests {
     #[test]
     fn sessions_begin_and_end() {
         let sessions = Sessions::default();
-        let token = sessions.start("dana").unwrap();
-        assert_eq!(sessions.person(&token).as_deref(), Some("dana"));
-        assert_eq!(sessions.person("guess"), None);
+        let token = sessions.start("dana", "a hash").unwrap();
+        assert_eq!(sessions.find(&token).unwrap().person, "dana");
+        assert!(sessions.find("guess").is_none());
         sessions.end(&token);
-        assert_eq!(sessions.person(&token), None);
+        assert!(sessions.find(&token).is_none());
     }
 
     #[test]

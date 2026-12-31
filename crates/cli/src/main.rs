@@ -76,7 +76,7 @@ enum CaseCommand {
     /// Save the last days to a file that can be sent to somebody
     Save {
         file: PathBuf,
-        #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u16).range(1..=14))]
+        #[arg(long, default_value_t = 14, value_parser = clap::value_parser!(u16).range(1..=14))]
         days: u16,
         /// What went wrong, in your own words
         #[arg(long, default_value = "")]

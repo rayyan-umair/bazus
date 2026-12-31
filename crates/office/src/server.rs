@@ -105,7 +105,13 @@ impl FromRequestParts<Arc<Office>> for Person {
     type Rejection = Trouble;
 
     async fn from_request_parts(parts: &mut Parts, office: &Arc<Office>) -> Result<Self, Trouble> {
-        session_token(parts).and_then(|t| office.sessions.person(&t)).map(Person).ok_or(Trouble::SignIn)
+        let session = session_token(parts).and_then(|t| office.sessions.find(&t)).ok_or(Trouble::SignIn)?;
+        // Asked every time, so that removing somebody, or giving them a new
+        // password, also closes the pages they still have open.
+        let password = office.ledger().password_of(&session.person)?;
+        (password.as_ref() == Some(&session.password))
+            .then_some(Person(session.person))
+            .ok_or(Trouble::SignIn)
     }
 }
 
@@ -151,8 +157,10 @@ async fn sign_in(
     let name = form.name.clone();
     // Checking a password is slow by design, so it must not hold up the thread
     // that everybody else is waiting for.
-    let right =
-        tokio::task::spawn_blocking(move || check_password(&form.password, stored.as_deref())).await?;
+    let (right, stored) = tokio::task::spawn_blocking(move || {
+        (check_password(&form.password, stored.as_deref()), stored.unwrap_or_default())
+    })
+    .await?;
     if !right {
         // Only names that exist are written down. People type passwords into
         // the name box, and those must not end up in a log.
@@ -163,7 +171,7 @@ async fn sign_in(
     }
     office.patience.forgive(from.ip());
     office.ledger().note(&name, &format!("signed in from {}", from.ip()))?;
-    let token = office.sessions.start(&name)?;
+    let token = office.sessions.start(&name, &stored)?;
     let cookie =
         format!("{SESSION_COOKIE}={token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=43200");
     Ok(([(SET_COOKIE, cookie)], Json(json!({ "name": name }))).into_response())

@@ -60,7 +60,6 @@ pub fn gigabytes(megabytes: f32) -> String {
     }
 }
 
-/// How a change is named at the start of a sentence.
 /// How long after a change something first went wrong, in words.
 ///
 /// A change Bazus only knows from Windows' install date has no exact time,
@@ -75,6 +74,7 @@ pub fn since_change(change: &Change, first: Moment) -> String {
     }
 }
 
+/// How a change is named at the start of a sentence.
 pub fn change_phrase(change: &Change) -> String {
     let (name, new) = (&change.subject, change.before.is_none());
     match change.kind {

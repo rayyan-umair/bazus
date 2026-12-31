@@ -36,6 +36,10 @@ pub struct Redactor {
     rules: Vec<(&'static str, Regex)>,
     stand_ins: HashMap<(&'static str, String), String>,
     counts: HashMap<&'static str, usize>,
+    /// Short texts seen before, and what became of them. The same few hundred
+    /// process names appear in every sample, half a million times in a case.
+    /// A stand-in never changes, so neither does the answer.
+    seen: HashMap<String, String>,
 }
 
 impl Redactor {
@@ -60,7 +64,7 @@ impl Redactor {
                 rules.push(rule(kind, &pattern));
             }
         }
-        Redactor { rules, stand_ins: HashMap::new(), counts: HashMap::new() }
+        Redactor { rules, stand_ins: HashMap::new(), counts: HashMap::new(), seen: HashMap::new() }
     }
 
     /// Cleans every piece of text inside a JSON value, however deep.
@@ -91,6 +95,19 @@ impl Redactor {
     }
 
     pub fn text(&mut self, text: &str) -> String {
+        const SHORT: usize = 80;
+        const MOST: usize = 20_000;
+        if let Some(known) = self.seen.get(text) {
+            return known.clone();
+        }
+        let result = self.replace(text);
+        if text.len() <= SHORT && self.seen.len() < MOST {
+            self.seen.insert(text.into(), result.clone());
+        }
+        result
+    }
+
+    fn replace(&mut self, text: &str) -> String {
         let mut result = text.to_string();
         for place in 0..self.rules.len() {
             let (kind, pattern) = (self.rules[place].0, self.rules[place].1.clone());

@@ -40,6 +40,7 @@ pub struct Flight {
     /// keeps growing is kept from its first megabytes on, long before it is
     /// big enough to be among the largest. A leak is only provable with its
     /// beginning.
+    ///
     /// By process id, with the name, because Windows reuses ids.
     first_memory: HashMap<u32, (String, f32)>,
 }
@@ -48,6 +49,13 @@ impl Flight {
     /// Takes the newest sample and returns whatever should be stored now.
     pub fn push(&mut self, sample: Sample) -> Vec<Sample> {
         let at = sample.at;
+        // Somebody set the clock back, or Windows corrected it. The old plans
+        // lie in the future now, and waiting for them would record nothing.
+        if self.recent.back().is_some_and(|(last, _)| at < last.at) {
+            self.recent.clear();
+            self.last_kept = 0;
+            self.trouble_until = 0;
+        }
         self.remember_sizes(&sample);
         let pause = self.recent.back().map_or(0, |(last, _)| at - last.at);
         let froze = (HOLE..SLEEP).contains(&pause);
@@ -165,6 +173,15 @@ mod tests {
         let mut flight = Flight::default();
         fly(&mut flight, 100..200, 3.0);
         assert_eq!(flight.push(at(30_000, 3.0)).len(), 1);
+    }
+
+    #[test]
+    fn a_clock_set_back_does_not_stop_the_recording() {
+        let mut flight = Flight::default();
+        fly(&mut flight, 10_000..10_100, 3.0);
+        flight.push(at(10_100, 100.0));
+        // An hour back: calm samples again, one in five, from the first on.
+        assert_eq!(fly(&mut flight, 6_500..6_600, 3.0), (6_500..6_600).step_by(10).collect::<Vec<_>>());
     }
 
     #[test]

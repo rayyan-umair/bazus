@@ -131,6 +131,10 @@ export function App() {
   };
 
   const shown = load.data;
+  // An hour without a single sample, while this window is open: say so, instead
+  // of claiming to record.
+  const newest = shown?.week.at(-1)?.at;
+  const silent = Boolean(source.thisPc) && shown && newest !== undefined && shown.taken_at - newest > 90 * 60_000;
   const counts: Partial<Record<Screen, number>> = shown
     ? {
         Problems: shown.problems.length,
@@ -200,7 +204,9 @@ export function App() {
         )}
       </main>
       <footer className="status">
-        <span className={source.label ? "state" : "state on"}>{source.label ?? "Recording"}</span>
+        <span className={source.label || silent ? "state" : "state on"}>
+          {source.label ?? (silent ? "Not recording" : source.office ? "Office" : "Recording")}
+        </span>
         {shown && (
           <>
             <span>{gap(shown.taken_at - shown.recorded_from)} of history</span>

@@ -199,7 +199,7 @@ The code is complete. Its proof on real PCs is not, and that difference matters 
 | Fault lab | 25 of 25 faults and 11 of 11 decoys, **as replays written together with the rules** |
 | Windows recorder | Runs on real Windows: processes, processor, memory, event logs, services, scheduled tasks and installed apps took part in the live run |
 | Per-disk reading, drive and battery health | Need real hardware. **Not verified yet** |
-| Fault scripts on real Windows | Three runs on GitHub's Windows machines. The memory leak missed at first is now found. The busy disk was missed three times; its fix gives the right answer on the recording of the last run and is **waiting for the next one**. See [live-results.md](lab/live-results.md) |
+| Fault scripts on real Windows | Nine run on GitHub's Windows machines. **The fourth run got 9 of 9 right**, after misses in the first three. Four more need a virtual machine and have **no recorded result yet**. See [live-results.md](lab/live-results.md) |
 | Processor use of the recorder | Goal: 1% or less on average. **Not measured on a real PC yet**; judging two weeks of history takes about 0.2 seconds |
 
 ---

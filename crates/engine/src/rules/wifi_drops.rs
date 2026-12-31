@@ -35,10 +35,11 @@ fn check(window: &Window) -> Vec<Finding> {
     if !crowded {
         return Vec::new();
     }
-    let network = drops[0].subject().unwrap_or("Wi-Fi").to_string();
     let times: Vec<_> = drops.iter().map(|e| e.at).collect();
     let draft = Draft::new(&RULE, "Wi-Fi", "Wi-Fi keeps dropping")
-        .effects(&drops, |_, _| format!("Lost {network} and reconnected"));
+        // Without the name of the network. Evidence can travel to an office or
+        // an AI service, and the Events screen has the name for whoever is here.
+        .effects(&drops, |_, _| "Lost the connection and got it back".into());
     let suspect = suspects::find(
         window,
         &["wireless wifi network"],

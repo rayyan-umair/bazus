@@ -19,7 +19,7 @@ use ureq::{
 const PASSWORD: &str = "one stray camel";
 
 struct TestOffice {
-    _folder: tempfile::TempDir,
+    folder: tempfile::TempDir,
     server: String,
     authority: String,
     tokens: Vec<String>,
@@ -42,7 +42,7 @@ fn open_office(pcs: &[&str]) -> TestOffice {
         server: format!("https://localhost:{}", listen.port()),
         authority: std::fs::read_to_string(folder.path().join("authority.pem")).unwrap(),
         tokens,
-        _folder: folder,
+        folder,
     }
 }
 
@@ -143,6 +143,23 @@ fn the_office_finds_the_shared_driver() {
     let (_, one) = office.get("/api/pc/B1", Some(&cookie));
     assert_eq!(one["findings"].as_array().unwrap().len(), 1);
     assert_eq!(office.get("/api/pc/Nobody", Some(&cookie)).0, 404);
+}
+
+#[test]
+fn a_removed_person_is_out_at_once() {
+    let office = open_office(&[]);
+    let ledger = Ledger::open(&office.folder.path().join("office.db")).unwrap();
+    let cookie = office.sign_in(PASSWORD).1.unwrap();
+    assert_eq!(office.get("/api/office", Some(&cookie)).0, 200);
+
+    // A new password closes the pages that were opened with the old one.
+    ledger.set_person("dana", "another stray camel").unwrap();
+    assert_eq!(office.get("/api/office", Some(&cookie)).0, 401);
+
+    let cookie = office.sign_in("another stray camel").1.unwrap();
+    assert_eq!(office.get("/api/me", Some(&cookie)).0, 200);
+    ledger.remove_person("dana").unwrap();
+    assert_eq!(office.get("/api/me", Some(&cookie)).0, 401);
 }
 
 #[test]

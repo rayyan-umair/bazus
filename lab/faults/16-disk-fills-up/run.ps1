@@ -17,8 +17,8 @@ try {
     $size = [long]($drive.Free - 0.04 * ($drive.Free + $drive.Used))
     if ($size -le 0) { throw 'This drive is already that full.' }
     fsutil file createnew $file $size | Out-Null
-    # Free space is read once an hour. Restarting the recorder reads it now.
-    Wait-ForBazus 'to measure the drive. Restart Bazus now to skip the wait' -Minutes 61
+    # Free space is read once an hour.
+    Wait-ForBazus 'to measure the drive, which it does once an hour' -Minutes 61
     Show-Verdict
 }
 finally { Remove-Item $file -ErrorAction SilentlyContinue }

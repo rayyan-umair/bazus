@@ -56,8 +56,9 @@ pub fn create_office(
     let names: Vec<String> = names.iter().map(|n| n.trim().to_string()).filter(|n| !n.is_empty()).collect();
     ensure!(!names.is_empty(), "Give at least one name or address for this server.");
     ensure!(port >= 1024, "Choose a port of 1024 or higher.");
-    // Checked before anything is written, so a weak password leaves no half
-    // made office behind.
+    // Checked before anything is written, so a name or a password that is not
+    // allowed leaves no half made office behind.
+    crate::ledger::check_name(person)?;
     crate::guard::hash_password(password)?;
     let mut all = names.clone();
     // The server PC can then report to itself without a name of its own.
@@ -102,7 +103,8 @@ mod tests {
         let names = ["reception".to_string(), " 192.168.1.20 ".to_string()];
 
         assert!(create_office(&folder, &names, 8443, "rayyan", "short").is_err());
-        assert!(!exists(&folder), "a weak password must leave nothing behind");
+        assert!(create_office(&folder, &names, 8443, "o'brien@example", "a long enough sentence").is_err());
+        assert!(!exists(&folder), "a refused name or password must leave nothing behind");
 
         let server = create_office(&folder, &names, 8443, "rayyan", "a long enough sentence").unwrap();
         assert_eq!(server.address, "https://reception:8443");

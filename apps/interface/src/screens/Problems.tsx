@@ -319,7 +319,7 @@ function SaveCase() {
       <label htmlFor="note">What happened, in your own words</label>
       <textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
       <p>
-        The file holds the last three days. User names, addresses and network names are replaced. An app can write
+        The file holds the last two weeks. User names, addresses and network names are replaced. An app can write
         anything in a log, so send it only to somebody you trust.
       </p>
       <div className="buttons">

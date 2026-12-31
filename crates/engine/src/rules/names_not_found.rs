@@ -33,7 +33,9 @@ fn check(window: &Window) -> Vec<Finding> {
     }
     let times: Vec<_> = misses.iter().map(|e| e.at).collect();
     let draft = Draft::new(&RULE, "Name lookup", "Websites cannot be found")
-        .effects(&misses, |_, e| format!("No answer for {}", e.subject().unwrap_or("an address")));
+        // Which websites is nobody's business but the reader's. Evidence can
+        // travel to an office or an AI service; the Events screen stays here.
+        .effects(&misses, |_, _| "A name lookup got no answer".into());
     let suspect =
         suspects::find(window, &["dns network"], &times, &[ChangeKind::Setting, ChangeKind::Driver]);
     vec![match suspect {
