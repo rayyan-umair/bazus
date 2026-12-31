@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0, 30 December 2026
+## 1.0.0, 31 December 2026
 
 The first version, with everything in it:
 
@@ -18,8 +18,8 @@ The first version, with everything in it:
 - Fault lab with 25 faults, 11 decoys and 13 scripts
 - Live fault lab: nine of the scripts run on fresh Windows machines on GitHub with every change
 - A case study of the project in `docs/case-study.md`, and as a PDF in `docs/case-study.pdf`
-- First live run on GitHub's Windows machines recorded in `lab/live-results.md`: 7 of 9 right, 2 missed and
-  fixed, none blamed wrongly
+- Live runs on GitHub's Windows machines recorded in `lab/live-results.md`: 7 of 9 right in the first, none
+  blamed wrongly; the second missed the same two faults, 09 and 11
 - The checks run on a pinned Rust version (1.97.0), so a new compiler cannot break a release by itself
 - The recorder sleeps until its next job instead of waking four times a second; one unused dependency is gone
 - Navigation: `Ctrl+F` searches, `Ctrl+Tab` steps through the screens, a screen opens with its list ready for
@@ -30,9 +30,9 @@ The first version, with everything in it:
 - Empty screens say what is going on: nothing has gone wrong yet, or nothing has changed yet
 - Opening a case or a join file also offers "All files", for files renamed on their way
 - Disk use is read per disk and the busiest one counts; the average over all disks hid a full disk
-  beside an idle one (found by the live lab, fault 09)
+  beside an idle one (found while looking into fault 09)
 - The flight recorder keeps apps that keep growing from their first megabytes, so a leak is seen from
-  its start, not only once it is among the largest apps (found by the live lab, fault 11)
+  its start, not only once it is among the largest apps (found while looking into fault 11)
 - When a change is only known by its install day, Bazus no longer says a problem began "0 seconds
   after" it; it says the problem began on or near that day
 - Security: zip 9 for case files (several extraction fixes) and the SQLite inside rusqlite 0.44 (CVE fix);
@@ -55,3 +55,8 @@ The first version, with everything in it:
 - Dependabot opens pull requests for security fixes only; version updates are made by hand and tested together
 - The banner check also works in a copy without git, such as an unzipped download
 - Linux libraries under the desktop app (zbus, zvariant) updated for three advisories from late December
+- A busy stretch of disk, processor or memory survives dips of up to ten seconds, as long as three samples in
+  four are over the line. One two-second dip used to hide a whole slowdown. A disk counts as busy from 90%
+- Memory leaks are judged by everything an app has asked for, not only by what Windows keeps in RAM
+- Two end-to-end tests run untidy versions of faults 09 and 11 through recorder, storage and engine
+- Live runs keep the full recording of every fault, print the marks in the log and warn about each miss

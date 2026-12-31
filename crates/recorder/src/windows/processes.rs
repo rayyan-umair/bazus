@@ -76,6 +76,7 @@ const _: () = {
     assert!(offset_of!(Entry, name) == 0x38);
     assert!(offset_of!(Entry, pid) == 0x50);
     assert!(offset_of!(Entry, working_set) == 0x90);
+    assert!(offset_of!(Entry, private_bytes) == 0xC8);
     assert!(offset_of!(Entry, bytes_other) == 0xF8);
     assert!(size_of::<Entry>() == 0x100);
 };
@@ -136,6 +137,7 @@ impl Processes {
                         (per_second(now.time, b.time) / 1e7 / processors * 100.0).min(100.0)
                     }),
                     memory_mb: entry.private_working_set.max(0) as f32 / 1e6,
+                    committed_mb: entry.private_bytes as f32 / 1e6,
                     io_mb_s: before.map_or(0.0, |b| per_second(now.bytes, b.bytes) / 1e6),
                     handles: entry.handles,
                 });

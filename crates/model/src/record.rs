@@ -189,13 +189,30 @@ pub struct ProcessLoad {
     pub name: String,
     /// Percent of the whole machine, so every process adds up to `Sample::cpu`.
     pub cpu: f32,
+    /// Memory in RAM that only this process uses: the number Task Manager shows.
     pub memory_mb: f32,
+    /// Everything the process has asked for and not given back, in RAM or not.
+    /// Windows can merge, compress or page out memory nobody touches, and then
+    /// `memory_mb` stays small while a leak grows. Zero in older histories.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub committed_mb: f32,
     /// Reading and writing together, in megabytes per second. Windows counts
     /// every kind of file here, so this includes some traffic that the cache
     /// or the network handled.
     pub io_mb_s: f32,
     #[serde(default)]
     pub handles: u32,
+}
+
+impl ProcessLoad {
+    /// What the process is holding on to, wherever Windows keeps it.
+    pub fn held_mb(&self) -> f32 {
+        self.memory_mb.max(self.committed_mb)
+    }
+}
+
+fn is_zero(value: &f32) -> bool {
+    *value == 0.0
 }
 
 // ── Readings ───────────────────────────────────────────────────────────

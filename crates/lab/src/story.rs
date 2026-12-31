@@ -255,6 +255,7 @@ impl LoadLine {
                     cpu: value(p.cpu),
                     memory_mb: value(p.memory_mb),
                     io_mb_s: value(p.io_mb_s),
+                    committed_mb: 0.0,
                     handles: value(p.handles) as u32,
                 }
             })

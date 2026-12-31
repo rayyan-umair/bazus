@@ -90,6 +90,11 @@ jobs:
           & ".\lab\faults\${{ matrix.fault }}\run.ps1" -OnATestMachine *>&1 | Tee-Object out/result.txt
           cmd /c "bazus problems > out\problems.txt 2>&1"
           Get-Content out/problems.txt
+      # Everything Bazus recorded, so a miss can be replayed and explained
+      # instead of guessed at: bazus case open recording.bazuscase
+      - name: Keep the recording
+        if: always()
+        run: cmd /c "tools\bazus case save out\recording.bazuscase --days 1 2>&1"
       - name: Summary
         if: always()
         run: |
@@ -128,4 +133,9 @@ jobs:
               line=$(head -n 1 "$file" | tr -d '\r')
               echo "| ${line%%: *} | ${line##*: } |"
             done
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          # A miss does not fail the run, but nobody should have to look for it.
+          for file in marks/*/mark.txt; do
+            line=$(head -n 1 "$file" | tr -d '\r')
+            [ "${line##*: }" = right ] || echo "::warning title=Live fault lab::$line"
+          done

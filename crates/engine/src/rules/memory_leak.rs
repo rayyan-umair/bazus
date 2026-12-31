@@ -26,7 +26,7 @@ const SMALLEST_LEAK_MB: f32 = 1_000.0;
 fn check(window: &Window) -> Vec<Finding> {
     let mut found = Vec::new();
     for ((file, _pid), history) in window.processes() {
-        let points: Vec<(i64, f32)> = history.iter().map(|(at, p)| (*at, p.memory_mb)).collect();
+        let points: Vec<(i64, f32)> = history.iter().map(|(at, p)| (*at, p.held_mb())).collect();
         let Some(growth) = steady_growth(&points, HOUR) else { continue };
         if growth.to - growth.from < SMALLEST_LEAK_MB || growth.to < 2.0 * growth.from {
             continue;
@@ -38,6 +38,14 @@ fn check(window: &Window) -> Vec<Finding> {
         let app = plain(file);
         let (start, end) = (points[0].0, points[points.len() - 1].0);
         let middle = points[points.len() / 2];
+        // Windows moves memory nobody touches out of sight. Say so, or Task
+        // Manager seems to prove Bazus wrong.
+        let in_sight = history.last().map_or(0.0, |(_, p)| p.memory_mb);
+        let hidden = if in_sight < 0.7 * growth.to {
+            " Task Manager may show less, because Windows has set part of it aside."
+        } else {
+            ""
+        };
         found.push(
             Draft::new(&RULE, file, format!("{app} is using {}", gigabytes(growth.to)))
                 .cause(confidence, file, format!("{app} is not giving memory back"))
@@ -45,7 +53,7 @@ fn check(window: &Window) -> Vec<Finding> {
                 .note(middle.0, Role::Effect, HISTORY, format!("It had grown to {}", gigabytes(middle.1)))
                 .note(end, Role::Effect, HISTORY, format!("It reached {}", gigabytes(growth.to)))
                 .why(format!(
-                    "Its memory grew from {} to {} over {} and never dropped back. That pattern usually means a memory leak.",
+                    "Its memory grew from {} to {} over {} and never dropped back. That pattern usually means a memory leak.{hidden}",
                     gigabytes(growth.from),
                     gigabytes(growth.to),
                     gap(end - start)

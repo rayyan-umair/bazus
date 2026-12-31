@@ -88,7 +88,16 @@ mod tests {
     use super::*;
 
     fn load(pid: u32, parent: u32, name: &str) -> ProcessLoad {
-        ProcessLoad { pid, parent, name: name.into(), cpu: 1.0, memory_mb: 100.0, io_mb_s: 0.0, handles: 10 }
+        ProcessLoad {
+            pid,
+            parent,
+            name: name.into(),
+            cpu: 1.0,
+            memory_mb: 100.0,
+            committed_mb: 0.0,
+            io_mb_s: 0.0,
+            handles: 10,
+        }
     }
 
     #[test]

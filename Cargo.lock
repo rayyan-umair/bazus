@@ -354,6 +354,7 @@ name = "bazus-recorder"
 version = "1.0.0"
 dependencies = [
  "anyhow",
+ "bazus-engine",
  "bazus-model",
  "bazus-store",
  "roxmltree",

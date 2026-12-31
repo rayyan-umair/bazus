@@ -3,7 +3,7 @@
   case-study.md - Why Bazus exists, how it was built, and what testing it taught
 
   Author  : Rayyan Umair
-  Date    : 2026-12-29
+  Date    : 2026-12-31
   Purpose : The story of the project, for GitHub and for LinkedIn.
   Contact : rayyanxumair@gmail.com
   GitHub  : github.com/rayyan-umair/bazus
@@ -92,44 +92,55 @@ tested from what is not. In a tool whose whole point is evidence, the project ha
 
 ## How it was tested
 
-1. **Unit and integration tests:** 106 of them, from the engine to an office server that is created, served
+1. **Unit and integration tests:** 109 of them, from the engine to an office server that is created, served
    and joined over real HTTPS inside one test.
 2. **The fault lab:** each of the 25 faults and 11 decoys is replayed as a recorded story. Current score: 25 of
    25 faults found, 11 of 11 decoys left alone.
 3. **The live lab:** nine of the faults are *caused for real*, on fresh Windows machines on GitHub, with every
    change. A driver breaks printing, a process leaks memory, a disk starts to die. Bazus has to find each one,
    with nobody helping.
-4. **Virtual machines:** the installer, the setup window, the office between two PCs, and the four faults too
-   risky for GitHub (running out of memory, filling the disk, a wrong DNS server, a crash loop).
+4. **Virtual machines:** the installer, the setup window and the office between two PCs. Four faults too risky
+   for GitHub (running out of memory, filling the disk, a wrong DNS server, a crash loop) have scripts to run
+   there by hand; their results are not recorded yet.
 
-## What the first real run taught
+## What the real runs taught
 
-The replays were perfect. The first run on real Windows was not: **7 of 9 right, 2 missed, and nothing
-blamed wrongly.**
+The replays were perfect. The first run on real Windows was not: **7 of 9 right, 2 missed, and nothing blamed
+wrongly.** Bazus said nothing about a disk that two jobs were fighting over, and nothing about an app that was
+leaking memory.
 
-That last part mattered most. Both misses were Bazus saying *not enough evidence*, which is the honest
-failure. And both turned out to be real design flaws, not bad luck:
+**My first fixes were guesses.** Bazus averaged disk use across all disks, and it recorded small growing apps
+too late. Both were real flaws, so I fixed them and called the misses fixed. The second live run missed exactly
+the same two faults. The flaws had been real, but they were not the reason.
 
-- **A full disk read as half busy.** Bazus averaged disk use across all disks. GitHub's machines have two, so
-  one disk at 100% beside an idle one looked like 50%. Plenty of home PCs have two drives too. Bazus now goes
-  by the busiest disk.
-- **A memory leak recorded too late to prove.** In quiet times Bazus kept only the four largest apps. The
-  leaking app stayed below that line for most of its life, so by the time it was recorded there was not an
-  hour of history left. Bazus now also keeps the apps that keep growing, from their first megabytes.
+**The second time I looked for evidence first.** Untidy versions of both faults went through the real recorder,
+storage and engine, to see where they got lost:
 
-The same run caught a wording bug: a sentence said a service failed "0 seconds after" an app was installed,
+- **One dip hid a slow disk.** The rule wanted every two-second reading above the line for two minutes. A real
+  disk dips between two files, and a single dip started the count again. The replays used a perfectly flat 99%,
+  so they never showed it. Short dips no longer end a busy stretch.
+- **The leak may have been out of sight.** The rest of the chain found the leak whenever the memory figure grew,
+  which leaves the figure itself. Bazus read only what an app keeps in RAM, and Windows can merge or set aside
+  memory that nobody touches. It now also reads everything an app has asked for and not given back.
+
+Whether that settles it is for the third live run to say. Each live run now also saves its full recording, so
+the next miss can be replayed instead of guessed at.
+
+The first run caught a wording bug too: a sentence said a service failed "0 seconds after" an app was installed,
 when Windows only knew the install's *day*. It now says "on or near the day it was installed".
 
-The replays could never have found these. They were written together with the rules, so they shared the
-rules' blind spots. That is the lesson I would carry into any detection work: **test against the real thing
-as early as possible, and treat a miss as information about the design.**
+The replays were written together with the rules, so they shared the rules' blind spots. Two lessons to carry
+into any detection work: **test against the real thing as early as possible, and do not call something fixed
+until the test that failed has passed.**
 
 ## Results
 
 | | |
 | --- | --- |
 | Fault lab replays | 25 of 25 faults, 11 of 11 decoys |
-| First live run on real Windows | 7 of 9 right, 0 wrong; both misses diagnosed and fixed |
+| First live run on real Windows | 7 of 9 right, 2 missed, nothing blamed wrongly |
+| Second live run | The same 2 missed again; the first fixes were not enough |
+| Third live run | Pending, with new fixes |
 | Rights needed | None beyond a normal user |
 | History kept | Two weeks, at most 256 MB |
 | Judging two weeks of history | About 0.2 seconds |
@@ -138,7 +149,7 @@ as early as possible, and treat a miss as information about the design.**
 
 ## What I would do next
 
-- Publish the next live run, with faults 09 and 11 tested again after the fixes.
+- Publish the third live run, which tests the new fixes for faults 09 and 11.
 - Measure the recorder's processor use over a working day on real PCs. The goal is 1% or less.
 - Sign the installer, so Windows stops warning about it.
 - Read drive and battery health from real hardware, which no virtual machine can fake.

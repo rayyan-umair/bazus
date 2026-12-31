@@ -21,15 +21,21 @@ pub const RULE: Rule = Rule {
 };
 
 fn check(window: &Window) -> Vec<Finding> {
-    let runs = window.runs(2 * MINUTE, |s| s.disk >= 95.0);
+    let runs = window.runs(2 * MINUTE, |s| s.disk >= 90.0);
     // Report the worst stretch; the rest of the story is usually the same.
     let Some(run) = runs.iter().max_by_key(|r| length(r)) else { return Vec::new() };
     let (start, end) = (run[0].at, run[run.len() - 1].at);
 
     let shares = shares_of(run, |p| p.io_mb_s);
     let busy: Vec<_> = shares.iter().filter(|(_, share)| *share >= 0.15).take(3).collect();
+    let average = run.iter().map(|s| s.disk).sum::<f32>() / run.len() as f32;
+    let level = if average >= 98.0 {
+        "The disk reached 100% and stayed there".to_string()
+    } else {
+        format!("The disk was {average:.0}% busy on average")
+    };
     let draft = Draft::new(&RULE, "Disk", "Your PC slowed down")
-        .note(start, Role::Effect, HISTORY, "The disk reached 100% and stayed there")
+        .note(start, Role::Effect, HISTORY, level)
         .note(end, Role::Context, HISTORY, format!("The disk recovered after {}", gap(end - start)));
 
     let Some((top, top_share)) = busy.first() else {

@@ -51,7 +51,7 @@ impl Flight {
         self.remember_sizes(&sample);
         let pause = self.recent.back().map_or(0, |(last, _)| at - last.at);
         let froze = (HOLE..SLEEP).contains(&pause);
-        let strained = sample.cpu >= 90.0 || sample.disk >= 95.0 || sample.memory >= 93.0;
+        let strained = sample.cpu >= 90.0 || sample.disk >= 90.0 || sample.memory >= 93.0;
 
         self.recent.push_back((sample, false));
         while self.recent.front().is_some_and(|(old, _)| at - old.at > MEMORY) {
@@ -88,7 +88,7 @@ impl Flight {
         // Forget processes that ended, so a reused process id starts over.
         self.first_memory.retain(|pid, (name, _)| running.get(pid) == Some(&name.as_str()));
         for p in &sample.processes {
-            self.first_memory.entry(p.pid).or_insert_with(|| (p.name.clone(), p.memory_mb));
+            self.first_memory.entry(p.pid).or_insert_with(|| (p.name.clone(), p.held_mb()));
         }
     }
 }
@@ -99,7 +99,7 @@ impl Flight {
 /// gigabytes, which is exactly the one the engine needs to see.
 fn trimmed(sample: &Sample, each: usize, first_memory: &HashMap<u32, (String, f32)>) -> Sample {
     let grown = |p: &ProcessLoad| match first_memory.get(&p.pid) {
-        Some((name, first)) if *name == p.name => p.memory_mb - first,
+        Some((name, first)) if *name == p.name => p.held_mb() - first,
         _ => 0.0,
     };
     let measures: [&dyn Fn(&ProcessLoad) -> f32; 5] =
@@ -175,6 +175,7 @@ mod tests {
             name: format!("p{n}"),
             cpu,
             memory_mb,
+            committed_mb: 0.0,
             io_mb_s: 0.0,
             handles: 1,
         };
@@ -193,6 +194,7 @@ mod tests {
             name: format!("p{n}"),
             cpu: 0.0,
             memory_mb,
+            committed_mb: 0.0,
             io_mb_s: 0.0,
             handles: 1,
         };
@@ -207,5 +209,69 @@ mod tests {
         }
         // From the second minute on, every stored sample has it.
         assert!(kept_leak.len() >= 9, "{kept_leak:?}");
+    }
+
+    // ── From sample to verdict ─────────────────────────────────────────
+    // The fault lab replays tidy stories. These two are untidy in the ways
+    // that made the first live runs miss what the stories did not.
+
+    /// An ordinary PC with 140 processes, and one that matters.
+    fn busy_pc(second: Moment, disk: f32, suspect: Option<ProcessLoad>) -> Sample {
+        let mut processes: Vec<_> = (0..140u32)
+            .map(|n| ProcessLoad {
+                pid: 100 + n,
+                parent: 0,
+                name: format!("app{n}.exe"),
+                cpu: ((second + Moment::from(n) * 7) % 13) as f32 * 0.05,
+                memory_mb: 5.0 + n as f32 * 2.0,
+                committed_mb: 8.0 + n as f32 * 3.0,
+                io_mb_s: ((second + Moment::from(n)) % 11) as f32 * 0.01,
+                handles: 100 + n * 20,
+            })
+            .collect();
+        processes.extend(suspect);
+        Sample { at: second * SECOND, cpu: 10.0, memory: 17.0, disk, processes }
+    }
+
+    fn suspect(memory_mb: f32, committed_mb: f32, io_mb_s: f32) -> ProcessLoad {
+        let name = "powershell.exe".into();
+        ProcessLoad { pid: 9_999, parent: 1, name, cpu: 0.1, memory_mb, committed_mb, io_mb_s, handles: 600 }
+    }
+
+    fn verdicts(samples: impl Iterator<Item = Sample>) -> Vec<(String, bazus_model::Confidence)> {
+        let mut flight = Flight::default();
+        let mut store = bazus_store::Store::in_memory().unwrap();
+        for sample in samples {
+            let kept: Vec<_> = flight.push(sample).into_iter().map(bazus_model::Record::Sample).collect();
+            store.append(&kept).unwrap();
+        }
+        let records = store.records(0, Moment::MAX).unwrap();
+        bazus_engine::investigate(&records).into_iter().map(|f| (f.rule, f.confidence)).collect()
+    }
+
+    #[test]
+    fn a_leak_is_found_even_when_windows_hides_the_memory() {
+        // 40 MB a minute for 75 minutes, of which hardly any stays in RAM.
+        let day = (0..80 * 60).step_by(2).map(|second| {
+            let taken = second as f32 / 60.0 * 40.0;
+            let leak = (second < 75 * 60).then(|| suspect(60.0 + taken * 0.02, 70.0 + taken, 0.0));
+            busy_pc(1_000_000 + second, 1.0, leak)
+        });
+        assert_eq!(verdicts(day), [("memory-leak".into(), bazus_model::Confidence::Likely)]);
+    }
+
+    #[test]
+    fn a_full_disk_that_breathes_is_still_full() {
+        // Four minutes of writing, with a pause between files twice a minute.
+        let day = (0..11 * 60).step_by(2).map(|second| {
+            let writing = (300..540).contains(&second);
+            let disk = match (writing, second % 30) {
+                (false, _) => 1.0,
+                (true, 0) => 55.0,
+                (true, _) => 97.0,
+            };
+            busy_pc(1_000_000 + second, disk, Some(suspect(80.0, 90.0, if writing { 120.0 } else { 0.0 })))
+        });
+        assert_eq!(verdicts(day), [("disk-contention".into(), bazus_model::Confidence::Likely)]);
     }
 }

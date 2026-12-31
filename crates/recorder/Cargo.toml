@@ -34,5 +34,8 @@ windows-sys = { version = "0.101", features = [
     "Win32_System_WindowsProgramming",
 ] }
 
+[dev-dependencies]
+bazus-engine.workspace = true
+
 [lints]
 workspace = true
